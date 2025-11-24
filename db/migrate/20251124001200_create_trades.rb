@@ -16,5 +16,3 @@ class CreateTrades < ActiveRecord::Migration[8.1]
     add_index :trades, :trade_type
   end
 end
-
-

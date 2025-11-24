@@ -7,5 +7,3 @@ class RoboStrategy < ApplicationRecord
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :drift_threshold_pct, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }
 end
-
-

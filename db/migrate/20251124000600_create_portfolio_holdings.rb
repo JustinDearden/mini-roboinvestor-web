@@ -9,8 +9,6 @@ class CreatePortfolioHoldings < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :portfolio_holdings, [:portfolio_id, :security_id], unique: true, name: "index_holdings_on_portfolio_and_security"
+    add_index :portfolio_holdings, [ :portfolio_id, :security_id ], unique: true, name: "index_holdings_on_portfolio_and_security"
   end
 end
-
-

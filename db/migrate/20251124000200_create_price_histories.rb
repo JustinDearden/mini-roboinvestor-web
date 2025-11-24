@@ -13,8 +13,6 @@ class CreatePriceHistories < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :price_histories, [:security_id, :price_date], unique: true, name: "index_price_histories_on_security_and_date"
+    add_index :price_histories, [ :security_id, :price_date ], unique: true, name: "index_price_histories_on_security_and_date"
   end
 end
-
-

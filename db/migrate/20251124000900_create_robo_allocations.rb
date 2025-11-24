@@ -8,8 +8,6 @@ class CreateRoboAllocations < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :robo_allocations, [:robo_strategy_id, :security_id], unique: true, name: "index_robo_allocations_on_strategy_and_security"
+    add_index :robo_allocations, [ :robo_strategy_id, :security_id ], unique: true, name: "index_robo_allocations_on_strategy_and_security"
   end
 end
-
-

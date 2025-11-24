@@ -12,5 +12,3 @@ class CreatePortfolioContributions < ActiveRecord::Migration[8.1]
     add_index :portfolio_contributions, :contributed_at
   end
 end
-
-

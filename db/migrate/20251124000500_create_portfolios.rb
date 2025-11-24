@@ -10,5 +10,3 @@ class CreatePortfolios < ActiveRecord::Migration[8.1]
     add_index :portfolios, :name
   end
 end
-
-

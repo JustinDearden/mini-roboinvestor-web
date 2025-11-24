@@ -10,5 +10,3 @@ class Portfolio < ApplicationRecord
   validates :name, presence: true
   validates :base_currency, presence: true
 end
-
-

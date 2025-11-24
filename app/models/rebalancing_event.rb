@@ -12,5 +12,3 @@ class RebalancingEvent < ApplicationRecord
 
   validates :executed_at, presence: true
 end
-
-

@@ -16,5 +16,3 @@ class CreateSecurities < ActiveRecord::Migration[8.1]
     add_index :securities, :is_active
   end
 end
-
-

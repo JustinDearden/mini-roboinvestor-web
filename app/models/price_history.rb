@@ -4,5 +4,3 @@ class PriceHistory < ApplicationRecord
   validates :price_date, presence: true
   validates :close, numericality: true, allow_nil: true
 end
-
-

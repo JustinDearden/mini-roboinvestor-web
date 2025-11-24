@@ -25,5 +25,3 @@ class Security < ApplicationRecord
     self.symbol = symbol&.strip&.upcase
   end
 end
-
-

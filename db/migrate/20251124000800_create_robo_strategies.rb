@@ -14,5 +14,3 @@ class CreateRoboStrategies < ActiveRecord::Migration[8.1]
     add_index :robo_strategies, :active
   end
 end
-
-

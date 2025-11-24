@@ -18,5 +18,3 @@ class CreateRebalancingEvents < ActiveRecord::Migration[8.1]
     add_index :rebalancing_events, :triggered_by
   end
 end
-
-
