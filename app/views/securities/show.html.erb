@@ -1,0 +1,25 @@
+<div class="w-full">
+  <h1><%= @security.symbol %> — <%= @security.name %></h1>
+
+  <p>
+    <strong>Type:</strong> <%= @security.security_type.humanize %><br>
+    <strong>Exchange:</strong> <%= @security.exchange.presence || "-" %><br>
+    <strong>Currency:</strong> <%= @security.currency %><br>
+    <strong>Active:</strong> <%= @security.is_active ? "Yes" : "No" %>
+  </p>
+
+  <hr>
+
+  <h2>Price History</h2>
+  <% if @security.price_histories.exists? %>
+    <p>Records: <%= @security.price_histories.count %></p>
+  <% else %>
+    <p>No price history yet.</p>
+  <% end %>
+
+  <div class="mt-4">
+    <%= link_to "Back to list", securities_path %>
+  </div>
+</div>
+
+

@@ -1,0 +1,53 @@
+<div class="w-full">
+  <h1>New Security</h1>
+
+  <% if @security.errors.any? %>
+    <div>
+      <h2><%= pluralize(@security.errors.count, "error") %> prohibited this security from being saved:</h2>
+      <ul>
+        <% @security.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @security do |f| %>
+    <div>
+      <%= f.label :symbol %><br>
+      <%= f.text_field :symbol, autofocus: true %>
+    </div>
+
+    <div>
+      <%= f.label :name %><br>
+      <%= f.text_field :name %>
+    </div>
+
+    <div>
+      <%= f.label :security_type %><br>
+      <%= f.select :security_type, Security.security_types.keys.map { |t| [t.humanize, t] } %>
+    </div>
+
+    <div>
+      <%= f.label :exchange %><br>
+      <%= f.text_field :exchange %>
+    </div>
+
+    <div>
+      <%= f.label :currency %><br>
+      <%= f.text_field :currency %>
+    </div>
+
+    <div>
+      <%= f.label :is_active, "Active?" %><br>
+      <%= f.check_box :is_active %>
+    </div>
+
+    <div class="mt-4">
+      <%= f.submit "Create Security" %>
+      <%= link_to "Cancel", securities_path %>
+    </div>
+  <% end %>
+</div>
+
+

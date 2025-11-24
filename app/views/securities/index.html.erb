@@ -1,0 +1,36 @@
+<div class="w-full">
+  <h1>Securities</h1>
+
+  <div class="mb-4">
+    <%= link_to "New Security", new_security_path %>
+  </div>
+
+  <% if @securities.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Currency</th>
+          <th>Active</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @securities.each do |security| %>
+          <tr>
+            <td><%= link_to security.symbol, security %></td>
+            <td><%= security.name %></td>
+            <td><%= security.security_type %></td>
+            <td><%= security.currency %></td>
+            <td><%= security.is_active ? "Yes" : "No" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No securities yet.</p>
+  <% end %>
+</div>
+
+

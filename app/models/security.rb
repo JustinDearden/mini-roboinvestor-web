@@ -3,14 +3,13 @@ class Security < ApplicationRecord
   has_many :portfolio_holdings, dependent: :destroy
   has_many :trades, dependent: :restrict_with_error
   has_many :robo_allocations, dependent: :destroy
-
   enum :security_type, {
     stock: "stock",
     etf: "etf",
     fund: "fund",
     crypto: "crypto",
     benchmark: "benchmark"
-  }, validate: true
+  }, validate: true, prefix: true
 
   validates :symbol, presence: true, uniqueness: { case_sensitive: false }
   validates :name, presence: true
