@@ -26,5 +26,3 @@ class SecuritiesTest < ApplicationSystemTestCase
     assert_link "VOO"
   end
 end
-
-

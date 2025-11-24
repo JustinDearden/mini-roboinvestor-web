@@ -31,5 +31,3 @@ class SecuritiesController < ApplicationController
     params.require(:security).permit(:symbol, :name, :security_type, :exchange, :currency, :is_active)
   end
 end
-
-
