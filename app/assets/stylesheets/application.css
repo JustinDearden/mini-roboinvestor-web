@@ -11,7 +11,7 @@
 
 /* Dark (default) */
 :root,
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   --bg: #0b0d12;
   --panel: #131722;
   --panel-2: #0f1420;
@@ -22,14 +22,15 @@
   --border: #1f2937;
   --success: #16a34a;
   --topbar-bg-1: rgba(11, 13, 18, 0.95);
-  --topbar-bg-2: rgba(11, 13, 18, 0.80);
+  --topbar-bg-2: rgba(11, 13, 18, 0.8);
   --topbar-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
   /* Buttons */
   --btn-bg: var(--panel-2);
   --btn-hover-bg: #1a2232; /* darker than panel-2 for contrast */
   --btn-border: var(--border);
   --btn-hover-border: #2a3446; /* slightly lighter border on hover */
-  --btn-shadow: 0 1px 0 rgba(255, 255, 255, 0.02), 0 6px 16px rgba(0, 0, 0, 0.28);
+  --btn-shadow: 0 1px 0 rgba(255, 255, 255, 0.02),
+    0 6px 16px rgba(0, 0, 0, 0.28);
   /* Primary button gradient and hover */
   --btn-primary-start: var(--accent);
   --btn-primary-end: var(--accent-2);
@@ -39,7 +40,7 @@
 }
 
 /* Light */
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   --bg: #f7f8fb;
   --panel: #ffffff;
   --panel-2: #f2f4f8;
@@ -50,14 +51,14 @@
   --border: #e5e7eb;
   --success: #16a34a;
   --topbar-bg-1: rgba(255, 255, 255, 0.92);
-  --topbar-bg-2: rgba(255, 255, 255, 0.80);
+  --topbar-bg-2: rgba(255, 255, 255, 0.8);
   --topbar-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
   /* Buttons */
   --btn-bg: var(--panel-2);
   --btn-hover-bg: #e3e9f3; /* slightly darker than panel-2 for visibility */
   --btn-border: var(--border);
   --btn-hover-border: #c9d2e2; /* slightly darker border on hover */
-  --btn-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 6px 16px rgba(0, 0, 0, 0.10);
+  --btn-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 6px 16px rgba(0, 0, 0, 0.1);
   /* Primary button gradient and hover */
   --btn-primary-start: var(--accent);
   --btn-primary-end: var(--accent-2);
@@ -66,10 +67,12 @@
   --btn-primary-shadow: 0 6px 18px rgba(41, 98, 255, 0.25);
 }
 
-html, body {
+html,
+body {
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji';
   line-height: 1.5;
 }
 
@@ -133,7 +136,8 @@ html, body {
   color: var(--text);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 120ms ease;
 }
 .btn:hover {
   background: var(--btn-hover-bg);
@@ -142,12 +146,20 @@ html, body {
   transform: translateY(-1px);
 }
 .btn--primary {
-  background: linear-gradient(180deg, var(--btn-primary-start), var(--btn-primary-end));
+  background: linear-gradient(
+    180deg,
+    var(--btn-primary-start),
+    var(--btn-primary-end)
+  );
   border: none;
   color: white;
 }
 .btn--primary:hover {
-  background: linear-gradient(180deg, var(--btn-primary-hover-start), var(--btn-primary-hover-end));
+  background: linear-gradient(
+    180deg,
+    var(--btn-primary-hover-start),
+    var(--btn-primary-hover-end)
+  );
   box-shadow: var(--btn-primary-shadow);
   transform: translateY(-1px);
 }
@@ -181,7 +193,8 @@ html, body {
   border-collapse: separate;
   border-spacing: 0;
 }
-.table th, .table td {
+.table th,
+.table td {
   text-align: left;
   padding: 12px 10px;
   border-bottom: 1px solid var(--border);
@@ -221,14 +234,15 @@ html, body {
   color: var(--muted);
   font-size: 13px;
 }
-.form input[type="text"], .form select {
+.form input[type='text'],
+.form select {
   background: var(--panel-2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 10px;
   padding: 10px 12px;
 }
-.form input[type="checkbox"] {
+.form input[type='checkbox'] {
   transform: scale(1.1);
 }
 .form__actions {
@@ -236,4 +250,3 @@ html, body {
   gap: 10px;
   margin-top: 8px;
 }
-
