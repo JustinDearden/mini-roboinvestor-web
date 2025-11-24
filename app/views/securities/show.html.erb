@@ -2,7 +2,7 @@
   <h1><%= @security.symbol %> — <%= @security.name %></h1>
 
   <p>
-    <strong>Type:</strong> <%= @security.security_type %><br>
+    <strong>Type:</strong> <%= @security.security_type.humanize %><br>
     <strong>Exchange:</strong> <%= @security.exchange.presence || "-" %><br>
     <strong>Currency:</strong> <%= @security.currency %><br>
     <strong>Active:</strong> <%= @security.is_active ? "Yes" : "No" %>
