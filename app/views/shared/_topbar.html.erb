@@ -1,0 +1,14 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="topbar__brand">
+      <%= link_to "Mini RoboInvestor", root_path, class: "brand-link" %>
+    </div>
+    <nav class="topbar__nav">
+      <%= link_to "Securities", securities_path, class: "nav-link" %>
+      <%= link_to "New Security", new_security_path, class: "btn btn--primary" %>
+      <button class="btn" data-controller="theme" data-action="click->theme#toggle" data-theme-target="label">Light mode</button>
+    </nav>
+  </div>
+</header>
+
+
