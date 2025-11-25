@@ -1,14 +1,14 @@
-<div class="page">
-  <div class="page__header">
+<div class="panel">
+  <div class="panel__header">
     <h1><%= @robo_strategy.name %></h1>
-    <div class="page__actions">
+    <div>
       <%= link_to "Edit", edit_robo_strategy_path(@robo_strategy), class: "btn" %>
       <%= link_to "Delete", robo_strategy_path(@robo_strategy), data: { turbo_method: :delete, turbo_confirm: "Delete this strategy?" }, class: "btn btn--danger" %>
-      <%= link_to "Back", robo_strategies_path, class: "btn" %>
+      <%= link_to "Back", robo_strategies_path, class: "btn btn--ghost" %>
     </div>
   </div>
 
-  <div class="panel">
+  <div>
     <dl class="definition-list">
       <dt>Description</dt>
       <dd><%= @robo_strategy.description.presence || "—" %></dd>
@@ -22,6 +22,7 @@
       <dt>Active</dt>
       <dd><%= @robo_strategy.active ? "Yes" : "No" %></dd>
     </dl>
+  </div>
   </div>
 
   <div class="spacer"></div>

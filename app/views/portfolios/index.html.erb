@@ -1,5 +1,5 @@
-<div class="page">
-  <div class="page__header">
+<div class="panel">
+  <div class="panel__header">
     <h1>Portfolios</h1>
     <%= link_to "New Portfolio", new_portfolio_path, class: "btn btn--primary" %>
   </div>
@@ -31,7 +31,9 @@
       </tbody>
     </table>
   <% else %>
-    <p>No portfolios yet.</p>
+    <p class="muted">No portfolios yet.</p>
+    <div class="spacer"></div>
+    <%= link_to "Create your first portfolio", new_portfolio_path, class: "btn btn--primary" %>
   <% end %>
 </div>
 

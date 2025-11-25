@@ -1,5 +1,5 @@
-<div class="page">
-  <div class="page__header">
+<div class="panel">
+  <div class="panel__header">
     <h1>Robo Strategies</h1>
     <%= link_to "New Strategy", new_robo_strategy_path, class: "btn btn--primary" %>
   </div>
@@ -33,7 +33,9 @@
       </tbody>
     </table>
   <% else %>
-    <p>No strategies yet.</p>
+    <p class="muted">No strategies yet.</p>
+    <div class="spacer"></div>
+    <%= link_to "Create your first strategy", new_robo_strategy_path, class: "btn btn--primary" %>
   <% end %>
 </div>
 
