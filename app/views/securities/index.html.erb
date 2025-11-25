@@ -1,12 +1,11 @@
-<div class="w-full">
-  <h1>Securities</h1>
-
-  <div class="mb-4">
-    <%= link_to "New Security", new_security_path %>
+<div class="panel">
+  <div class="panel__header">
+    <h1>Securities</h1>
+    <%= link_to "New Security", new_security_path, class: "btn btn--primary" %>
   </div>
 
   <% if @securities.any? %>
-    <table>
+    <table class="table">
       <thead>
         <tr>
           <th>Symbol</th>
@@ -21,15 +20,17 @@
           <tr>
             <td><%= link_to security.symbol, security %></td>
             <td><%= security.name %></td>
-            <td><%= security.security_type %></td>
+            <td><%= security.security_type.humanize %></td>
             <td><%= security.currency %></td>
-            <td><%= security.is_active ? "Yes" : "No" %></td>
+            <td><span class="muted"><%= security.is_active ? "Yes" : "No" %></span></td>
           </tr>
         <% end %>
       </tbody>
     </table>
   <% else %>
-    <p>No securities yet.</p>
+    <p class="muted">No securities yet.</p>
+    <div class="spacer"></div>
+    <%= link_to "Create your first security", new_security_path, class: "btn btn--primary" %>
   <% end %>
 </div>
 

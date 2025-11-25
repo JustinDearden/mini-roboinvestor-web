@@ -50,4 +50,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Disable CSS compression/optimization in test to silence warnings from vendor-generated selectors (e.g., RDoc).
+  config.assets.css_compressor = nil
 end

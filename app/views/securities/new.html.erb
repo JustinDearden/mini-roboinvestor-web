@@ -1,8 +1,10 @@
-<div class="w-full">
-  <h1>New Security</h1>
+<div class="panel">
+  <div class="panel__header">
+    <h1>New Security</h1>
+  </div>
 
   <% if @security.errors.any? %>
-    <div>
+    <div class="panel" style="margin-top: 0">
       <h2><%= pluralize(@security.errors.count, "error") %> prohibited this security from being saved:</h2>
       <ul>
         <% @security.errors.full_messages.each do |message| %>
@@ -12,40 +14,42 @@
     </div>
   <% end %>
 
-  <%= form_with model: @security do |f| %>
-    <div>
-      <%= f.label :symbol %><br>
-      <%= f.text_field :symbol, autofocus: true %>
+  <%= form_with model: @security, html: { class: "form" } do |f| %>
+    <div class="form__row">
+      <%= f.label :symbol %>
+      <%= f.text_field :symbol, autofocus: true, placeholder: "e.g., VOO" %>
     </div>
 
-    <div>
-      <%= f.label :name %><br>
-      <%= f.text_field :name %>
+    <div class="form__row">
+      <%= f.label :name %>
+      <%= f.text_field :name, placeholder: "e.g., Vanguard S&P 500 ETF" %>
     </div>
 
-    <div>
-      <%= f.label :security_type %><br>
+    <div class="form__row">
+      <%= f.label :security_type, "Security type" %>
       <%= f.select :security_type, Security.security_types.keys.map { |t| [t.humanize, t] } %>
     </div>
 
-    <div>
-      <%= f.label :exchange %><br>
-      <%= f.text_field :exchange %>
+    <div class="form__row">
+      <%= f.label :exchange %>
+      <%= f.text_field :exchange, placeholder: "e.g., NYSEARCA" %>
     </div>
 
-    <div>
-      <%= f.label :currency %><br>
-      <%= f.text_field :currency %>
+    <div class="form__row">
+      <%= f.label :currency %>
+      <%= f.text_field :currency, placeholder: "e.g., USD" %>
     </div>
 
-    <div>
-      <%= f.label :is_active, "Active?" %><br>
-      <%= f.check_box :is_active %>
+    <div class="form__row">
+      <%= f.label :is_active, "Active?" %>
+      <div>
+        <%= f.check_box :is_active %>
+      </div>
     </div>
 
-    <div class="mt-4">
-      <%= f.submit "Create Security" %>
-      <%= link_to "Cancel", securities_path %>
+    <div class="form__actions">
+      <%= f.submit "Create Security", class: "btn btn--primary" %>
+      <%= link_to "Cancel", securities_path, class: "btn btn--ghost" %>
     </div>
   <% end %>
 </div>
