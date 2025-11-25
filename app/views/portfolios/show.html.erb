@@ -10,6 +10,9 @@
 
   <div>
     <dl class="definition-list">
+      <dt>Account Type</dt>
+      <dd><%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></dd>
+
       <dt>Description</dt>
       <dd><%= @portfolio.description.presence || "—" %></dd>
 

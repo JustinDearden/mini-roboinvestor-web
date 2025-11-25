@@ -4,13 +4,19 @@
       <%= link_to "Mini RoboInvestor", root_path, class: "brand-link" %>
     </div>
     <nav class="topbar__nav">
-      <%= link_to "Securities", securities_path, class: "nav-link" %>
-      <%= link_to "Portfolios", portfolios_path, class: "nav-link" %>
-      <%= link_to "Robo Strategies", robo_strategies_path, class: "nav-link" %>
-      <%= link_to "Add Security", new_security_path, class: "btn btn--primary" %>
-      <%= link_to "New Portfolio", new_portfolio_path, class: "btn" %>
-      <button class="btn" data-controller="theme" data-action="click->theme#toggle" data-theme-target="label">Light mode</button>
+      <div class="topbar__group topbar__group--links">
+        <%= link_to "Securities", securities_path, class: "nav-link" %>
+        <%= link_to "Accounts", portfolios_path, class: "nav-link" %>
+        <%= link_to "Robo Strategies", robo_strategies_path, class: "nav-link" %>
+      </div>
     </nav>
+    <div class="topbar__actions">
+      <%= link_to "Add Security", new_security_path, class: "btn btn--primary" %>
+      <%= link_to "New Account", new_portfolio_path, class: "btn" %>
+    </div>
+    <div class="topbar__right">
+      <button class="btn" data-controller="theme" data-action="click->theme#toggle" data-theme-target="label">Light mode</button>
+    </div>
   </div>
 </header>
 

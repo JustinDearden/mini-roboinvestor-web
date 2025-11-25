@@ -26,8 +26,9 @@
   </div>
 
   <div class="form__row">
-    <%= form.label :robo_strategy_id, "Robo Strategy", class: "form__label" %>
+    <%= form.label :robo_strategy_id, "Management Strategy (optional)", class: "form__label" %>
     <%= form.collection_select :robo_strategy_id, RoboStrategy.where(active: true).order(:name), :id, :name, include_blank: "— None —", class: "form__select" %>
+    <p class="muted">Choosing a strategy makes this a Managed account; leaving it blank creates a Self-managed account.</p>
   </div>
 
   <div class="form__actions">

@@ -1,7 +1,7 @@
 <div class="panel">
   <div class="panel__header">
-    <h1>Portfolios</h1>
-    <%= link_to "New Portfolio", new_portfolio_path, class: "btn btn--primary" %>
+    <h1>Accounts</h1>
+    <%= link_to "New Account", new_portfolio_path, class: "btn btn--primary" %>
   </div>
 
   <% if @portfolios.any? %>
@@ -9,8 +9,9 @@
       <thead>
         <tr>
           <th>Name</th>
+          <th>Account Type</th>
           <th>Currency</th>
-          <th>Robo Strategy</th>
+          <th>Strategy</th>
           <th>Holdings</th>
           <th></th>
         </tr>
@@ -19,6 +20,7 @@
         <% @portfolios.each do |portfolio| %>
           <tr>
             <td><%= link_to portfolio.name, portfolio_path(portfolio) %></td>
+            <td><span class="muted"><%= portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></span></td>
             <td><%= portfolio.base_currency %></td>
             <td><%= portfolio.robo_strategy&.name || "—" %></td>
             <td><%= portfolio.portfolio_holdings.count %></td>
@@ -31,9 +33,7 @@
       </tbody>
     </table>
   <% else %>
-    <p class="muted">No portfolios yet.</p>
-    <div class="spacer"></div>
-    <%= link_to "Create your first portfolio", new_portfolio_path, class: "btn btn--primary" %>
+    <p class="muted">No accounts yet.</p>
   <% end %>
 </div>
 

@@ -107,6 +107,14 @@ body {
   justify-content: space-between;
   gap: 16px;
 }
+.topbar__right {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .brand-link {
   color: var(--text);
   font-weight: 700;
@@ -115,8 +123,25 @@ body {
 }
 .topbar__nav {
   display: flex;
-  gap: 10px;
+  gap: 0; /* groups control spacing */
   align-items: center;
+  justify-content: center; /* center the links group */
+  position: relative; /* anchor for absolutely positioned actions group */
+  flex: 1; /* allow nav to span available width between brand and theme toggle */
+}
+.topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__group + .topbar__group {
+  margin-left: 18px; /* visual space between link and action groups */
+}
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto; /* push actions to the right edge of inner container */
 }
 .nav-link {
   color: var(--muted);
