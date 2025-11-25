@@ -1,0 +1,40 @@
+<div class="page">
+  <div class="page__header">
+    <h1>Robo Strategies</h1>
+    <%= link_to "New Strategy", new_robo_strategy_path, class: "btn btn--primary" %>
+  </div>
+
+  <% if @robo_strategies.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Preset</th>
+          <th>Active</th>
+          <th>Allocations</th>
+          <th>Drift Threshold</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @robo_strategies.each do |s| %>
+          <tr>
+            <td><%= link_to s.name, robo_strategy_path(s) %></td>
+            <td><%= s.is_preset ? "Yes" : "No" %></td>
+            <td><%= s.active ? "Yes" : "No" %></td>
+            <td><%= s.robo_allocations.count %></td>
+            <td><%= s.drift_threshold_pct %></td>
+            <td class="text-right">
+              <%= link_to "Edit", edit_robo_strategy_path(s), class: "btn btn--sm" %>
+              <%= link_to "Delete", robo_strategy_path(s), data: { turbo_method: :delete, turbo_confirm: "Delete this strategy?" }, class: "btn btn--sm btn--danger" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No strategies yet.</p>
+  <% end %>
+</div>
+
+

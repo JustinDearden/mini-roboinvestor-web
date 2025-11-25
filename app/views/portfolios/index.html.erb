@@ -1,0 +1,38 @@
+<div class="page">
+  <div class="page__header">
+    <h1>Portfolios</h1>
+    <%= link_to "New Portfolio", new_portfolio_path, class: "btn btn--primary" %>
+  </div>
+
+  <% if @portfolios.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Currency</th>
+          <th>Robo Strategy</th>
+          <th>Holdings</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @portfolios.each do |portfolio| %>
+          <tr>
+            <td><%= link_to portfolio.name, portfolio_path(portfolio) %></td>
+            <td><%= portfolio.base_currency %></td>
+            <td><%= portfolio.robo_strategy&.name || "—" %></td>
+            <td><%= portfolio.portfolio_holdings.count %></td>
+            <td class="text-right">
+              <%= link_to "Edit", edit_portfolio_path(portfolio), class: "btn btn--sm" %>
+              <%= link_to "Delete", portfolio_path(portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--sm btn--danger" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No portfolios yet.</p>
+  <% end %>
+</div>
+
+

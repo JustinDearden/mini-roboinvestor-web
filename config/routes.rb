@@ -11,5 +11,9 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   resources :securities, only: [ :index, :show, :new, :create ]
+  resources :portfolios
+  resources :robo_strategies do
+    resources :robo_allocations, only: [ :create, :destroy ]
+  end
   root "securities#index"
 end

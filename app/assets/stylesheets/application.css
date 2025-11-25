@@ -37,6 +37,9 @@
   --btn-primary-hover-start: #7ab0ff;
   --btn-primary-hover-end: #5a92f0;
   --btn-primary-shadow: 0 6px 18px rgba(78, 134, 230, 0.35);
+  /* Tables */
+  --table-header-bg: #0e131d;
+  --table-hover-bg: #0f1420;
 }
 
 /* Light */
@@ -65,6 +68,9 @@
   --btn-primary-hover-start: #3c6eff;
   --btn-primary-hover-end: #2c5ae8;
   --btn-primary-shadow: 0 6px 18px rgba(41, 98, 255, 0.25);
+  /* Tables */
+  --table-header-bg: var(--panel-2);
+  --table-hover-bg: var(--btn-hover-bg);
 }
 
 html,
@@ -205,10 +211,10 @@ body {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: #0e131d;
+  background: var(--table-header-bg);
 }
 .table tbody tr:hover td {
-  background: #0f1420;
+  background: var(--table-hover-bg);
 }
 .table a {
   color: var(--accent);
@@ -235,12 +241,17 @@ body {
   font-size: 13px;
 }
 .form input[type='text'],
-.form select {
+.form select,
+.form textarea {
   background: var(--panel-2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 10px;
   padding: 10px 12px;
+}
+.form textarea {
+  min-height: 90px;
+  resize: vertical;
 }
 .form input[type='checkbox'] {
   transform: scale(1.1);
