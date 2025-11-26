@@ -111,12 +111,10 @@ module Portfolios
         holding.average_cost = new_avg
         holding.save!
       else # sell
-        holding.quantity = [holding.quantity.to_d - trade.quantity.to_d, 0].max
+        holding.quantity = [ holding.quantity.to_d - trade.quantity.to_d, 0 ].max
         holding.average_cost = nil if holding.quantity.to_d.zero?
         holding.save!
       end
     end
   end
 end
-
-

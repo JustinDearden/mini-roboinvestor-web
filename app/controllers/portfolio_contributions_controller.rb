@@ -31,5 +31,3 @@ class PortfolioContributionsController < ApplicationController
     redirect_to portfolio, notice: "Contribution removed."
   end
 end
-
-
