@@ -238,9 +238,6 @@ body {
   letter-spacing: 0.04em;
   background: var(--table-header-bg);
 }
-.table tbody tr:hover td {
-  background: var(--table-hover-bg);
-}
 .table a {
   color: var(--accent);
   text-decoration: none;
@@ -274,6 +271,22 @@ body {
   border-radius: 10px;
   padding: 10px 12px;
 }
+.form input[type='text']::placeholder,
+.form textarea::placeholder {
+  color: var(--muted);
+}
+.form input[type='text']:focus,
+.form select:focus,
+.form textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(106, 162, 255, 0.18);
+}
+[data-theme='light'] .form input[type='text']:focus,
+[data-theme='light'] .form select:focus,
+[data-theme='light'] .form textarea:focus {
+  box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.15);
+}
 .form textarea {
   min-height: 90px;
   resize: vertical;
@@ -285,4 +298,119 @@ body {
   display: flex;
   gap: 10px;
   margin-top: 8px;
+}
+
+/* Numeric inputs inside tables: clearer contrast and alignment */
+.input--numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table .input--numeric {
+  background: var(--panel-2);
+  border-color: var(--btn-hover-border);
+  padding-right: 14px; /* give space for right-aligned digits */
+}
+[data-theme='dark'] .table .input--numeric:placeholder-shown {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(106, 162, 255, 0.18);
+}
+[data-theme='light'] .table .input--numeric {
+  border-color: #c9d2e2;
+  background: #f7f9fd; /* slightly brighter than panel-2 for visibility */
+}
+[data-theme='light'] .table .input--numeric:placeholder-shown {
+  border-color: #60a5fa; /* blue-400 */
+  background: #eef6ff; /* light blue hint when empty */
+  box-shadow: 0 0 0 2px rgba(41, 98, 255, 0.18);
+}
+.input--numeric::placeholder {
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+/* Emphasis for allocations target weight input */
+.table .weight-input {
+  width: 120px;
+  font-size: 14px;
+  border-width: 2px;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 8px 12px;
+  appearance: textfield;
+  -moz-appearance: textfield; /* Firefox: remove numeric spinner appearance */
+}
+.table .weight-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(106, 162, 255, 0.26);
+}
+[data-theme='light'] .table .weight-input:focus {
+  border-color: #2962ff;
+  box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.22);
+}
+
+/* Make the weight input visibly boxed even when empty (no placeholder on number inputs in some browsers) */
+[data-theme='light'] .table .weight-input {
+  background: #eef2f9; /* subtle blue-tinted background */
+  border-color: #c9d2e2; /* clearer border */
+}
+[data-theme='dark'] .table .weight-input {
+  background: #1a2232; /* slightly lighter than panel-2 for contrast */
+  border-color: #2a3446;
+}
+
+/* Remove WebKit number spinners to keep a clean look */
+.table .weight-input::-webkit-outer-spin-button,
+.table .weight-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Flash messages */
+.flash-group {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.flash {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.flash.notice {
+  border-left-color: var(--accent);
+}
+.flash.alert {
+  border-left-color: #ef4444; /* red-500 */
+}
+
+/* Light mode: improve table action button hovers and add a danger style */
+[data-theme='light'] .table .btn:hover {
+  background: #eef2f9; /* slightly brighter than default hover for clarity on white panels */
+  border-color: #c9d2e2;
+  box-shadow: var(--btn-shadow);
+  transform: translateY(-1px);
+}
+[data-theme='light'] .btn--danger {
+  color: #b91c1c; /* red-700 */
+  border-color: #f3b4b4;
+  background: transparent;
+}
+[data-theme='light'] .btn--danger:hover {
+  background: #fecaca; /* red-200 */
+  border-color: #ef4444; /* red-500 */
+  color: #7f1d1d; /* red-900 for contrast */
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.18);
+  transform: translateY(-1px);
+}
+/* Ensure table danger buttons override generic table hover */
+[data-theme='light'] .table .btn--danger:hover {
+  background: #fecaca; /* red-200 */
+  border-color: #ef4444; /* red-500 */
+  color: #7f1d1d; /* red-900 */
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.18);
+  transform: translateY(-1px);
 }

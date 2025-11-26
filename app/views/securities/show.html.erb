@@ -1,24 +1,98 @@
-<div class="w-full">
-  <h1><%= @security.symbol %> — <%= @security.name %></h1>
+<div class="panel">
+  <div class="panel__header">
+    <div>
+      <h1 style="margin: 0"><%= @security.symbol %></h1>
+      <div class="muted"><%= @security.name %></div>
+    </div>
+    <div class="form__actions">
+      <%= link_to "Back", securities_path, class: "btn" %>
+      <%= form_with url: import_securities_path, method: :post, style: "display:inline-block" do %>
+        <%= hidden_field_tag :symbol, @security.symbol %>
+        <%= submit_tag "Refresh quote", class: "btn btn--primary" %>
+      <% end %>
+    </div>
+  </div>
 
-  <p>
-    <strong>Type:</strong> <%= @security.security_type.humanize %><br>
-    <strong>Exchange:</strong> <%= @security.exchange.presence || "-" %><br>
-    <strong>Currency:</strong> <%= @security.currency %><br>
-    <strong>Active:</strong> <%= @security.is_active ? "Yes" : "No" %>
-  </p>
+  <% latest = @security.price_histories.order(price_date: :desc).first %>
 
-  <hr>
+  <div class="panel" style="margin-top: 0">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+      <div>
+        <div class="muted">Type</div>
+        <div><%= @security.security_type.humanize %></div>
+      </div>
+      <div>
+        <div class="muted">Exchange</div>
+        <div><%= @security.exchange.presence || "-" %></div>
+      </div>
+      <div>
+        <div class="muted">Currency</div>
+        <div><%= @security.currency %></div>
+      </div>
+      <div>
+        <div class="muted">Active</div>
+        <div><%= @security.is_active ? "Yes" : "No" %></div>
+      </div>
+      <div>
+        <div class="muted">Latest close</div>
+        <div>
+          <% if latest&.close.present? %>
+            <%= number_to_currency(latest.close, unit: "") %> <span class="muted"><%= @security.currency %></span>
+          <% else %>
+            <span class="muted">-</span>
+          <% end %>
+        </div>
+      </div>
+      <div>
+        <div class="muted">Latest date</div>
+        <div>
+          <% if latest&.price_date.present? %>
+            <%= latest.price_date.to_s %>
+          <% else %>
+            <span class="muted">-</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <h2>Price History</h2>
-  <% if @security.price_histories.exists? %>
-    <p>Records: <%= @security.price_histories.count %></p>
-  <% else %>
-    <p>No price history yet.</p>
-  <% end %>
-
-  <div class="mt-4">
-    <%= link_to "Back to list", securities_path %>
+  <div class="panel">
+    <div class="panel__header">
+      <h2 style="margin: 0">Price History</h2>
+      <div class="muted">Records: <%= @security.price_histories.count %></div>
+    </div>
+    <% if @security.price_histories.exists? %>
+      <% rows = @security.price_histories.order(price_date: :desc).limit(10) %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Open</th>
+            <th>High</th>
+            <th>Low</th>
+            <th>Close</th>
+            <th>Adj Close</th>
+            <th>Volume</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |ph| %>
+            <tr>
+              <td><%= ph.price_date %></td>
+              <td><%= ph.open.present? ? number_with_precision(ph.open, precision: 2) : "-" %></td>
+              <td><%= ph.high.present? ? number_with_precision(ph.high, precision: 2) : "-" %></td>
+              <td><%= ph.low.present? ? number_with_precision(ph.low, precision: 2) : "-" %></td>
+              <td><%= ph.close.present? ? number_with_precision(ph.close, precision: 2) : "-" %></td>
+              <td><%= ph.adjusted_close.present? ? number_with_precision(ph.adjusted_close, precision: 2) : "-" %></td>
+              <td class="muted"><%= ph.volume.present? ? number_with_delimiter(ph.volume) : "-" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <div class="muted" style="margin-top: 8px">Showing latest 10 entries.</div>
+    <% else %>
+      <p class="muted">No price history yet.</p>
+    <% end %>
   </div>
 </div>
 
