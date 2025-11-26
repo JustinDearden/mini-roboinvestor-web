@@ -1,0 +1,50 @@
+class PortfoliosController < ApplicationController
+  before_action :set_portfolio, only: [ :show, :edit, :update, :destroy ]
+
+  def index
+    @portfolios = Portfolio.order(:name)
+  end
+
+  def show
+  end
+
+  def new
+    @portfolio = Portfolio.new
+  end
+
+  def edit
+  end
+
+  def create
+    @portfolio = Portfolio.new(portfolio_params)
+
+    if @portfolio.save
+      redirect_to @portfolio, notice: "Portfolio was successfully created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    if @portfolio.update(portfolio_params)
+      redirect_to @portfolio, notice: "Portfolio was successfully updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @portfolio.destroy
+    redirect_to portfolios_path, notice: "Portfolio was successfully deleted."
+  end
+
+  private
+
+  def set_portfolio
+    @portfolio = Portfolio.find(params[:id])
+  end
+
+  def portfolio_params
+    params.require(:portfolio).permit(:name, :description, :base_currency, :robo_strategy_id)
+  end
+end

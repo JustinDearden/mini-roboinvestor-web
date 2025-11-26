@@ -1,0 +1,106 @@
+<%= form_with(model: @robo_strategy, class: "form") do |form| %>
+  <% if @robo_strategy.errors.any? %>
+    <div class="alert alert--error">
+      <h3><%= pluralize(@robo_strategy.errors.count, "error") %> prohibited this strategy from being saved:</h3>
+      <ul class="list-disc pl-6">
+        <% @robo_strategy.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form__row">
+    <%= form.label :name, class: "form__label" %>
+    <%= form.text_field :name, class: "form__input" %>
+  </div>
+
+  <div class="form__row">
+    <%= form.label :description, class: "form__label" %>
+    <%= form.text_area :description, rows: 3, class: "form__textarea" %>
+  </div>
+
+  <div class="form__row">
+    <%= form.label :drift_threshold_pct, "Drift Threshold (0-1)", class: "form__label" %>
+    <%= form.number_field :drift_threshold_pct, step: 0.001, min: 0, max: 1, class: "form__input" %>
+  </div>
+
+  <div class="form__row">
+    <label class="form__label">Preset?</label>
+    <%= form.check_box :is_preset %>
+  </div>
+
+  <div class="form__row">
+    <label class="form__label">Active?</label>
+    <%= form.check_box :active %>
+  </div>
+
+  <div class="panel" data-controller="allocations">
+    <div class="panel__header" style="align-items:center; gap:8px;">
+      <h3>Allocations</h3>
+      <span class="muted">Target weights should total 1.0 (100%).</span>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:10px;">
+        <strong>Total:</strong>
+        <span data-allocations-target="total">0</span>
+        <button type="button" class="btn btn--ghost" data-action="click->allocations#addRow">Add Row</button>
+      </div>
+    </div>
+
+    <table class="table" data-allocations-target="table">
+      <thead>
+        <tr>
+          <th>Security</th>
+          <th>Target Weight</th>
+          <th style="width: 120px;">Remove</th>
+        </tr>
+      </thead>
+      <tbody data-allocations-target="rows">
+        <%= form.fields_for :robo_allocations do |alloc_fields| %>
+          <tr>
+            <td>
+              <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
+            </td>
+            <td style="width: 180px;">
+              <%= alloc_fields.number_field :target_weight, step: 0.001, min: 0, max: 1, class: "form__input", "data-action": "input->allocations#recalc" %>
+            </td>
+            <td>
+              <%= alloc_fields.hidden_field :_destroy, value: "0", "data-allocations-target": "destroyFlag" %>
+              <button type="button" class="btn btn--ghost" data-action="click->allocations#removeRow">Remove</button>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:8px;">Use “Add Row” to include more tickers. You can edit allocations after saving too.</p>
+
+    <template data-allocations-target="template">
+      <%# Build a new empty allocation row with a placeholder index for dynamic insertion %>
+      <%= form.fields_for :robo_allocations, @robo_strategy.robo_allocations.build, child_index: "__INDEX__" do |alloc_fields| %>
+        <tr>
+          <td>
+            <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
+          </td>
+          <td style="width: 180px;">
+            <%= alloc_fields.number_field :target_weight, step: 0.001, min: 0, max: 1, class: "form__input", "data-action": "input->allocations#recalc" %>
+          </td>
+          <td>
+            <%= alloc_fields.hidden_field :_destroy, value: "0", "data-allocations-target": "destroyFlag" %>
+            <button type="button" class="btn btn--ghost" data-action="click->allocations#removeRow">Remove</button>
+          </td>
+        </tr>
+      <% end %>
+    </template>
+  </div>
+
+  <div class="form__row" style="margin-top:8px;">
+    <label class="form__label">Create a Portfolio from this strategy now?</label>
+    <%= check_box_tag :create_portfolio, "1" %>
+  </div>
+
+  <div class="form__actions">
+    <%= form.submit class: "btn btn--primary" %>
+    <%= link_to "Cancel", @robo_strategy.persisted? ? robo_strategy_path(@robo_strategy) : robo_strategies_path, class: "btn" %>
+  </div>
+<% end %>
+
+

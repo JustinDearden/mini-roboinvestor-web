@@ -1,0 +1,83 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1><%= @portfolio.name %></h1>
+    <div>
+      <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn" %>
+      <%= link_to "Delete", portfolio_path(@portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--danger" %>
+      <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
+    </div>
+  </div>
+
+  <div>
+    <dl class="definition-list">
+      <dt>Account Type</dt>
+      <dd><%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></dd>
+
+      <dt>Description</dt>
+      <dd><%= @portfolio.description.presence || "—" %></dd>
+
+      <dt>Base Currency</dt>
+      <dd><%= @portfolio.base_currency %></dd>
+
+      <dt>Robo Strategy</dt>
+      <dd><%= @portfolio.robo_strategy&.name || "—" %></dd>
+    </dl>
+  </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+    <div class="panel">
+      <h2>Holdings</h2>
+      <% if @portfolio.portfolio_holdings.any? %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Quantity</th>
+              <th>Avg. Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @portfolio.portfolio_holdings.includes(:security).each do |holding| %>
+              <tr>
+                <td><%= holding.security&.symbol || "—" %></td>
+                <td><%= holding.quantity %></td>
+                <td><%= holding.average_cost || "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p>No holdings yet.</p>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <h2>Contributions</h2>
+      <% if @portfolio.portfolio_contributions.any? %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @portfolio.portfolio_contributions.order(contributed_at: :desc).each do |c| %>
+              <tr>
+                <td><%= c.contributed_at.to_date %></td>
+                <td><%= number_to_currency(c.amount, unit: @portfolio.base_currency) %></td>
+                <td><%= c.note.presence || "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p>No contributions yet.</p>
+      <% end %>
+    </div>
+  </div>
+ 
+
+

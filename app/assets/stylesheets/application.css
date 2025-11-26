@@ -37,6 +37,9 @@
   --btn-primary-hover-start: #7ab0ff;
   --btn-primary-hover-end: #5a92f0;
   --btn-primary-shadow: 0 6px 18px rgba(78, 134, 230, 0.35);
+  /* Tables */
+  --table-header-bg: #0e131d;
+  --table-hover-bg: #0f1420;
 }
 
 /* Light */
@@ -65,6 +68,9 @@
   --btn-primary-hover-start: #3c6eff;
   --btn-primary-hover-end: #2c5ae8;
   --btn-primary-shadow: 0 6px 18px rgba(41, 98, 255, 0.25);
+  /* Tables */
+  --table-header-bg: var(--panel-2);
+  --table-hover-bg: var(--btn-hover-bg);
 }
 
 html,
@@ -101,6 +107,14 @@ body {
   justify-content: space-between;
   gap: 16px;
 }
+.topbar__right {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .brand-link {
   color: var(--text);
   font-weight: 700;
@@ -109,8 +123,25 @@ body {
 }
 .topbar__nav {
   display: flex;
-  gap: 10px;
+  gap: 0; /* groups control spacing */
   align-items: center;
+  justify-content: center; /* center the links group */
+  position: relative; /* anchor for absolutely positioned actions group */
+  flex: 1; /* allow nav to span available width between brand and theme toggle */
+}
+.topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__group + .topbar__group {
+  margin-left: 18px; /* visual space between link and action groups */
+}
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto; /* push actions to the right edge of inner container */
 }
 .nav-link {
   color: var(--muted);
@@ -205,10 +236,10 @@ body {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: #0e131d;
+  background: var(--table-header-bg);
 }
 .table tbody tr:hover td {
-  background: #0f1420;
+  background: var(--table-hover-bg);
 }
 .table a {
   color: var(--accent);
@@ -235,12 +266,17 @@ body {
   font-size: 13px;
 }
 .form input[type='text'],
-.form select {
+.form select,
+.form textarea {
   background: var(--panel-2);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 10px;
   padding: 10px 12px;
+}
+.form textarea {
+  min-height: 90px;
+  resize: vertical;
 }
 .form input[type='checkbox'] {
   transform: scale(1.1);

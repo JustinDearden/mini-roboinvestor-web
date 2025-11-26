@@ -1,0 +1,79 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1><%= @robo_strategy.name %></h1>
+    <div>
+      <%= link_to "Edit", edit_robo_strategy_path(@robo_strategy), class: "btn" %>
+      <%= link_to "Delete", robo_strategy_path(@robo_strategy), data: { turbo_method: :delete, turbo_confirm: "Delete this strategy?" }, class: "btn btn--danger" %>
+      <%= link_to "Back", robo_strategies_path, class: "btn btn--ghost" %>
+    </div>
+  </div>
+
+  <div>
+    <dl class="definition-list">
+      <dt>Description</dt>
+      <dd><%= @robo_strategy.description.presence || "—" %></dd>
+
+      <dt>Drift Threshold</dt>
+      <dd><%= @robo_strategy.drift_threshold_pct %></dd>
+
+      <dt>Preset</dt>
+      <dd><%= @robo_strategy.is_preset ? "Yes" : "No" %></dd>
+
+      <dt>Active</dt>
+      <dd><%= @robo_strategy.active ? "Yes" : "No" %></dd>
+    </dl>
+  </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="panel">
+    <h2>Allocations</h2>
+
+    <% if @robo_strategy.robo_allocations.any? %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Target Weight</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @robo_strategy.robo_allocations.includes(:security).each do |alloc| %>
+            <tr>
+              <td><%= alloc.security&.symbol %></td>
+              <td><%= alloc.target_weight %></td>
+              <td class="text-right">
+                <%= link_to "Remove", robo_strategy_robo_allocation_path(@robo_strategy, alloc), data: { turbo_method: :delete, turbo_confirm: "Remove this allocation?" }, class: "btn btn--sm btn--danger" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p>No allocations yet.</p>
+    <% end %>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="panel">
+    <h3>Add Allocation</h3>
+    <%= form_with(model: [@robo_strategy, @robo_strategy.robo_allocations.new], class: "form") do |f| %>
+      <div class="form__row">
+        <%= f.label :security_id, "Security" %>
+        <%= f.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select" } %>
+      </div>
+      <div class="form__row">
+        <%= f.label :target_weight, "Target Weight (0-1)" %>
+        <%= f.number_field :target_weight, step: 0.001, min: 0, max: 1, class: "form__input" %>
+      </div>
+      <div class="form__actions">
+        <%= f.submit "Add", class: "btn btn--primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+

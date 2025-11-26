@@ -1,0 +1,40 @@
+<%= form_with(model: @portfolio, class: "form") do |form| %>
+  <% if @portfolio.errors.any? %>
+    <div class="alert alert--error">
+      <h3><%= pluralize(@portfolio.errors.count, "error") %> prohibited this portfolio from being saved:</h3>
+      <ul class="list-disc pl-6">
+        <% @portfolio.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form__row">
+    <%= form.label :name, class: "form__label" %>
+    <%= form.text_field :name, class: "form__input" %>
+  </div>
+
+  <div class="form__row">
+    <%= form.label :description, class: "form__label" %>
+    <%= form.text_area :description, rows: 3, class: "form__textarea" %>
+  </div>
+
+  <div class="form__row">
+    <%= form.label :base_currency, class: "form__label" %>
+    <%= form.text_field :base_currency, class: "form__input", placeholder: "USD" %>
+  </div>
+
+  <div class="form__row">
+    <%= form.label :robo_strategy_id, "Management Strategy (optional)", class: "form__label" %>
+    <%= form.collection_select :robo_strategy_id, RoboStrategy.where(active: true).order(:name), :id, :name, include_blank: "— None —", class: "form__select" %>
+    <p class="muted">Choosing a strategy makes this a Managed account; leaving it blank creates a Self-managed account.</p>
+  </div>
+
+  <div class="form__actions">
+    <%= form.submit class: "btn btn--primary" %>
+    <%= link_to "Cancel", @portfolio.persisted? ? portfolio_path(@portfolio) : portfolios_path, class: "btn" %>
+  </div>
+<% end %>
+
+
