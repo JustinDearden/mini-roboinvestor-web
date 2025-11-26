@@ -1,31 +1,84 @@
 <div class="panel">
   <div class="panel__header">
-    <h1><%= @portfolio.name %></h1>
-    <div>
-      <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn" %>
+      <div>
+        <h1 style="margin:0"><%= @portfolio.name %></h1>
+        <div class="muted" style="margin-top:2px; font-size:13px;">
+          <%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %> • <%= @portfolio.base_currency %><% if @portfolio.robo_strategy.present? %> • <%= @portfolio.robo_strategy.name %><% end %>
+        </div>
+      </div>
+      <div class="form__actions" style="margin:0">
+        <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn btn--ghost" %>
+        <% if @portfolio.robo_strategy.present? %>
+          <%= button_to "Invest / Rebalance", rebalance_portfolio_path(@portfolio), method: :post, class: "btn btn--primary", form: { data: { turbo_confirm: "Create trades to reach target allocations?" } } %>
+        <% end %>
       <%= link_to "Delete", portfolio_path(@portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--danger" %>
-      <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
+        <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
     </div>
   </div>
 
   <div>
-    <dl class="definition-list">
-      <dt>Account Type</dt>
-      <dd><%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></dd>
+    <%# Compute summary: holdings value, cash balance, total %>
+    <% holdings_value = @portfolio.portfolio_holdings.includes(:security).sum do |h| 
+         price = PriceHistory.where(security_id: h.security_id).order(price_date: :desc).limit(1).pluck(:close).first
+         (h.quantity.to_d * (price.to_d rescue 0.to_d))
+       end %>
+    <% total_contrib = @portfolio.portfolio_contributions.sum(:amount).to_d %>
+    <% net_spend = @portfolio.trades.sum(Arel.sql("CASE WHEN trade_type = 'buy' THEN quantity*price ELSE -quantity*price END")).to_d %>
+    <% cash_balance = (total_contrib - net_spend) %>
+    <% portfolio_total = holdings_value + cash_balance %>
 
-      <dt>Description</dt>
-      <dd><%= @portfolio.description.presence || "—" %></dd>
+    <div class="panel" style="margin-top: 12px;">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div class="muted" style="font-size:13px;">Portfolio Value</div>
+          <div style="font-size:28px; font-weight:700;">
+            <%= number_to_currency(portfolio_total, unit: @portfolio.base_currency) %>
+          </div>
+          <div class="muted" style="margin-top:4px;">
+            Holdings: <%= number_to_currency(holdings_value, unit: @portfolio.base_currency) %> ·
+            Cash: <%= number_to_currency(cash_balance, unit: @portfolio.base_currency) %>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <dt>Base Currency</dt>
-      <dd><%= @portfolio.base_currency %></dd>
-
-      <dt>Robo Strategy</dt>
-      <dd><%= @portfolio.robo_strategy&.name || "—" %></dd>
-    </dl>
+    <div class="panel" style="margin-top: 12px;">
+      <table class="table">
+        <tbody>
+          <tr>
+            <th style="width:220px;">Account Type</th>
+            <td><%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></td>
+          </tr>
+          <tr>
+            <th>Description</th>
+            <td><%= @portfolio.description.presence || "—" %></td>
+          </tr>
+          <tr>
+            <th>Base Currency</th>
+            <td><%= @portfolio.base_currency %></td>
+          </tr>
+          <tr>
+            <th>Robo Strategy</th>
+            <td><%= @portfolio.robo_strategy&.name || "—" %></td>
+          </tr>
+          <tr>
+            <th>Total Contributions</th>
+            <td>
+              <% amt = number_to_currency(total_contrib, unit: @portfolio.base_currency) %>
+              <% if total_contrib.negative? %>
+                <span style="color:#b91c1c;"><%= amt %></span>
+              <% else %>
+                <span style="color:var(--success);"><%= amt %></span>
+              <% end %>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 items-start">
     <div class="panel">
       <h2>Holdings</h2>
       <% if @portfolio.portfolio_holdings.any? %>
@@ -52,27 +105,58 @@
       <% end %>
     </div>
 
-    <div class="panel">
-      <h2>Contributions</h2>
+    <!-- Add Contribution card (stacked single-column form) -->
+    <div class="panel panel--fixed md:col-start-1">
+      <h2 style="margin-top:0">Add Contribution</h2>
+      <%= form_with url: portfolio_portfolio_contributions_path(@portfolio), method: :post, html: { class: "form form--compact" } do %>
+        <div class="form__row">
+          <label class="form__label" for="contrib_direction">Type</label>
+          <%= select_tag :direction, options_for_select([["Deposit", "deposit"], ["Withdrawal", "withdrawal"]]), id: "contrib_direction", class: "form__select" %>
+        </div>
+        <div class="form__row">
+          <%= label_tag :amount, "Amount", class: "form__label" %>
+          <%= text_field_tag :amount, nil, placeholder: "0.00", class: "form__input input--numeric", inputmode: "decimal" %>
+        </div>
+        <div class="form__row">
+          <%= label_tag :contributed_at, "Date", class: "form__label" %>
+          <%= date_field_tag :contributed_at, Date.current, class: "form__input" %>
+        </div>
+        <div class="form__actions">
+          <%= submit_tag "Add", class: "btn btn--primary" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="panel panel--fixed md:col-start-2 panel--with-scroll">
+      <div class="panel__header">
+        <h2>Contributions</h2>
+      </div>
       <% if @portfolio.portfolio_contributions.any? %>
-        <table class="table">
+        <div class="scrollable">
+        <table class="table table--sticky table--right-amount">
           <thead>
             <tr>
               <th>Date</th>
               <th>Amount</th>
-              <th>Note</th>
             </tr>
           </thead>
           <tbody>
-            <% @portfolio.portfolio_contributions.order(contributed_at: :desc).each do |c| %>
+            <% @portfolio.portfolio_contributions.order(contributed_at: :desc, created_at: :desc).each do |c| %>
               <tr>
                 <td><%= c.contributed_at.to_date %></td>
-                <td><%= number_to_currency(c.amount, unit: @portfolio.base_currency) %></td>
-                <td><%= c.note.presence || "—" %></td>
+                <td>
+                  <% amt = number_to_currency(c.amount, unit: @portfolio.base_currency) %>
+                  <% if c.amount.to_d < 0 %>
+                    <span style="color:#b91c1c;"><%= amt %></span>
+                  <% else %>
+                    <span style="color:var(--success);"><%= amt %></span>
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           </tbody>
         </table>
+        </div>
       <% else %>
         <p>No contributions yet.</p>
       <% end %>

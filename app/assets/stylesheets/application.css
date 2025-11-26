@@ -388,6 +388,54 @@ body {
 }
 
 /* Light mode: improve table action button hovers and add a danger style */
+[data-theme='light'] .scrollable {
+  scrollbar-color: #cbd5e1 transparent; /* slate-300 thumb */
+}
+.scrollable {
+  max-height: 280px; /* ~ header + 5 rows */
+  overflow-y: auto;
+}
+.panel--with-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.panel--with-scroll .scrollable {
+  flex: 1;
+  min-height: 0; /* allow child to shrink within flex container */
+  max-height: 360px; /* ensure internal scrolling is available */
+}
+.panel--fixed {
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+.panel--fixed .scrollable {
+  flex: 1;
+  min-height: 0;
+  max-height: none; /* fill remaining height inside fixed panel */
+}
+.table--sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Right-align the Amount column in scoped tables */
+.table--right-amount th:nth-child(2),
+.table--right-amount td:nth-child(2) {
+  text-align: right;
+}
+
+/* Compact forms (use to reduce vertical spacing) */
+.form--compact {
+  gap: 10px;
+}
+.form--compact .form__row {
+  gap: 4px;
+}
+.form--compact .form__actions {
+  margin-top: 4px;
+}
 [data-theme='light'] .table .btn:hover {
   background: #eef2f9; /* slightly brighter than default hover for clarity on white panels */
   border-color: #c9d2e2;
