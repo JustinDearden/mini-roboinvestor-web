@@ -12,27 +12,30 @@
 
   <div class="form__row">
     <%= form.label :name, class: "form__label" %>
-    <%= form.text_field :name, class: "form__input" %>
+    <%= form.text_field :name, class: "form__input", placeholder: "e.g., Balanced Growth", autofocus: true %>
   </div>
 
   <div class="form__row">
     <%= form.label :description, class: "form__label" %>
-    <%= form.text_area :description, rows: 3, class: "form__textarea" %>
+    <%= form.text_area :description, rows: 3, class: "form__textarea", placeholder: "Optional description of the strategy’s risk and objective" %>
   </div>
 
   <div class="form__row">
     <%= form.label :drift_threshold_pct, "Drift Threshold (0-1)", class: "form__label" %>
     <%= form.number_field :drift_threshold_pct, step: 0.001, min: 0, max: 1, class: "form__input" %>
+    <p class="muted">How far actual weights can drift from target before rebalancing. Example: 0.05 for 5%.</p>
   </div>
 
   <div class="form__row">
     <label class="form__label">Preset?</label>
     <%= form.check_box :is_preset %>
+    <p class="muted">Mark as a built-in template.</p>
   </div>
 
   <div class="form__row">
     <label class="form__label">Active?</label>
     <%= form.check_box :active %>
+    <p class="muted">Inactive strategies won’t be available for new portfolios.</p>
   </div>
 
   <div class="panel" data-controller="allocations">
@@ -61,7 +64,7 @@
               <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
             </td>
             <td style="width: 180px;">
-              <%= alloc_fields.number_field :target_weight, step: 0.001, min: 0, max: 1, class: "form__input", "data-action": "input->allocations#recalc" %>
+              <%= alloc_fields.text_field :target_weight, placeholder: "0.00", class: "form__input input--numeric weight-input", inputmode: "decimal", pattern: "[0-9]*[.,]?[0-9]*", title: "Enter a value between 0 and 1", "data-action": "input->allocations#recalc" %>
             </td>
             <td>
               <%= alloc_fields.hidden_field :_destroy, value: "0", "data-allocations-target": "destroyFlag" %>
@@ -81,7 +84,7 @@
             <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
           </td>
           <td style="width: 180px;">
-            <%= alloc_fields.number_field :target_weight, step: 0.001, min: 0, max: 1, class: "form__input", "data-action": "input->allocations#recalc" %>
+            <%= alloc_fields.text_field :target_weight, placeholder: "0.00", class: "form__input input--numeric weight-input", inputmode: "decimal", pattern: "[0-9]*[.,]?[0-9]*", title: "Enter a value between 0 and 1", "data-action": "input->allocations#recalc" %>
           </td>
           <td>
             <%= alloc_fields.hidden_field :_destroy, value: "0", "data-allocations-target": "destroyFlag" %>

@@ -12,17 +12,31 @@
 
   <div class="form__row">
     <%= form.label :name, class: "form__label" %>
-    <%= form.text_field :name, class: "form__input" %>
+    <%= form.text_field :name, class: "form__input", placeholder: "e.g., Long-term Growth", autofocus: true %>
   </div>
 
   <div class="form__row">
     <%= form.label :description, class: "form__label" %>
-    <%= form.text_area :description, rows: 3, class: "form__textarea" %>
+    <%= form.text_area :description, rows: 3, class: "form__textarea", placeholder: "Optional notes about this account’s goals or constraints" %>
   </div>
 
   <div class="form__row">
-    <%= form.label :base_currency, class: "form__label" %>
-    <%= form.text_field :base_currency, class: "form__input", placeholder: "USD" %>
+    <%= form.label :base_currency, "Base Currency", class: "form__label" %>
+    <%= form.select :base_currency,
+          options_for_select([
+            ["USD — US Dollar", "USD"],
+            ["CAD — Canadian Dollar", "CAD"],
+            ["EUR — Euro", "EUR"],
+            ["GBP — British Pound", "GBP"],
+            ["JPY — Japanese Yen", "JPY"],
+            ["AUD — Australian Dollar", "AUD"],
+            ["CHF — Swiss Franc", "CHF"],
+            ["CNY — Chinese Yuan", "CNY"],
+            ["HKD — Hong Kong Dollar", "HKD"],
+            ["INR — Indian Rupee", "INR"]
+          ], @portfolio.base_currency.presence || "USD"),
+          {}, class: "form__select" %>
+    <p class="muted">Used for reporting and conversions.</p>
   </div>
 
   <div class="form__row">

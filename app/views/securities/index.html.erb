@@ -4,32 +4,56 @@
     <%= link_to "New Security", new_security_path, class: "btn btn--primary" %>
   </div>
 
+  <div class="panel" style="margin-top: 0.5rem">
+    <h2 style="margin-top: 0">Import from Ticker</h2>
+    <%= form_with url: import_securities_path, method: :post, html: { class: "form form--inline" } do |f| %>
+      <div class="form__row" style="display: flex; gap: 0.5rem; align-items: flex-end">
+        <div>
+          <label for="import_symbol">Symbol</label>
+          <%= text_field_tag :symbol, params[:symbol], id: "import_symbol", placeholder: "e.g., VOO", class: "input" %>
+        </div>
+        <div class="form__actions">
+          <%= submit_tag "Import", class: "btn btn--primary" %>
+        </div>
+      </div>
+      <p class="muted" style="margin-top: 0.5rem">Creates the ticker and pulls latest quote via Alpha Vantage. Set ENV ALPHA_VANTAGE_API_KEY.</p>
+    <% end %>
+  </div>
+
   <% if @securities.any? %>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Symbol</th>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Currency</th>
-          <th>Active</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @securities.each do |security| %>
+    <div class="panel">
+      <table class="table">
+        <thead>
           <tr>
-            <td><%= link_to security.symbol, security %></td>
-            <td><%= security.name %></td>
-            <td><%= security.security_type.humanize %></td>
-            <td><%= security.currency %></td>
-            <td><span class="muted"><%= security.is_active ? "Yes" : "No" %></span></td>
+            <th>Symbol</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Currency</th>
+            <th>Active</th>
+            <th style="width: 140px">Actions</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% @securities.each do |security| %>
+            <tr>
+              <td><%= link_to security.symbol, security %></td>
+              <td><%= security.name %></td>
+              <td><%= security.security_type.humanize %></td>
+              <td><%= security.currency %></td>
+              <td><span class="muted"><%= security.is_active ? "Yes" : "No" %></span></td>
+              <td>
+                <div class="form__actions">
+                  <%= link_to "View", security_path(security), class: "btn" %>
+                  <%= button_to "Delete", security_path(security), method: :delete, form: { data: { turbo_confirm: "Delete #{security.symbol}?" } }, class: "btn btn--ghost btn--danger" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="muted">No securities yet.</p>
   <% end %>
 </div>
-
 
