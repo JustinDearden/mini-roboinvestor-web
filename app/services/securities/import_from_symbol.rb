@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 require "time"
 
 module Securities
@@ -112,7 +113,7 @@ module Securities
           date_str = ts_string.split(" ").first
           begin
             d = Date.parse(date_str)
-            by_date_sorted[d] << [Time.parse(ts_string), values]
+            by_date_sorted[d] << [ Time.parse(ts_string), values ]
           rescue ArgumentError
             next
           end
@@ -171,5 +172,3 @@ module Securities
     end
   end
 end
-
-

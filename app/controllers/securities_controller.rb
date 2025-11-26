@@ -20,7 +20,7 @@ class SecuritiesController < ApplicationController
       render :new, status: :unprocessable_entity
     end
   end
- 
+
   def destroy
     security = Security.find(params[:id])
     if security.destroy
@@ -37,7 +37,6 @@ class SecuritiesController < ApplicationController
       redirect_back fallback_location: securities_path, alert: "Please provide a symbol to import."
       return
     end
- 
     importer = Securities::ImportFromSymbol.new
     result = importer.call(symbol, mode: mode)
     added_or_updated = result.created_security ? "Added" : "Updated"

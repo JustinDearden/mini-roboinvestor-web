@@ -8,5 +8,3 @@ class Trade < ApplicationRecord
   validates :price, presence: true, numericality: true
   validates :executed_at, presence: true
 end
-
-

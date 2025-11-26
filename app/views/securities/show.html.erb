@@ -5,7 +5,7 @@
       <div class="muted"><%= @security.name %></div>
     </div>
     <div class="form__actions">
-      <%= link_to "Back", securities_path, class: "btn" %>
+      <%= link_to "Back to list", securities_path, class: "btn" %>
       <%= form_with url: import_securities_path, method: :post, style: "display:inline-block" do %>
         <%= hidden_field_tag :symbol, @security.symbol %>
         <%= submit_tag "Refresh quote", class: "btn btn--primary" %>

@@ -38,7 +38,6 @@ module MarketData
       }
       get_json(params)
     end
- 
     # Docs: https://www.alphavantage.co/documentation/#intraday
     # Returns a hash with "Time Series (5min)" (or chosen interval)
     def intraday(symbol, interval: "5min", outputsize: "compact")
@@ -107,5 +106,3 @@ module MarketData
     end
   end
 end
-
-
