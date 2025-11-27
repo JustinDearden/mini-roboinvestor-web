@@ -1,9 +1,30 @@
 <div class="page">
-  <div class="page__header">
-    <h1>Edit Portfolio</h1>
+  <div class="panel">
+    <div class="panel__header">
+      <div>
+        <h1 style="margin:0">Edit Portfolio</h1>
+        <div class="muted" style="margin-top:2px; font-size:13px;">
+          <strong><%= @portfolio.name %></strong>
+          • <%= @portfolio.base_currency %>
+          <% if @portfolio.robo_strategy_id.present? %>
+            • <%= @portfolio.robo_strategy&.name %>
+          <% else %>
+            • Self-managed
+          <% end %>
+        </div>
+      </div>
+      <div class="form__actions" style="margin:0">
+        <%= link_to "Back", @portfolio, class: "btn btn--ghost" %>
+      </div>
+    </div>
+    <div class="muted">
+      Update portfolio details and, optionally, link a management strategy. The base currency is used for reporting.
+    </div>
   </div>
 
-  <%= render "form" %>
+  <div class="panel" style="margin-top:12px;">
+    <%= render "form" %>
+  </div>
 </div>
 
 

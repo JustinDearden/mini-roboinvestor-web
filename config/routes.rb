@@ -15,7 +15,12 @@ Rails.application.routes.draw do
       post :import
     end
   end
-  resources :portfolios
+  resources :portfolios do
+    member do
+      post :rebalance
+    end
+    resources :portfolio_contributions, only: [ :create, :destroy ]
+  end
   resources :robo_strategies do
     resources :robo_allocations, only: [ :create, :destroy ]
   end

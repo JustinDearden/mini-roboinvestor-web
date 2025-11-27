@@ -38,6 +38,16 @@ class PortfoliosController < ApplicationController
     redirect_to portfolios_path, notice: "Portfolio was successfully deleted."
   end
 
+  def rebalance
+    @portfolio = Portfolio.find(params[:id])
+    service = Portfolios::RebalanceNow.new(@portfolio)
+    result = service.call(triggered_by: :manual)
+    ts = result[:executed_at].respond_to?(:strftime) ? result[:executed_at].strftime("%Y-%m-%d %H:%M") : result[:executed_at].to_s
+    redirect_to @portfolio, notice: "Rebalance created: #{result[:trades_created]} trades at #{ts}."
+  rescue => e
+    redirect_to @portfolio, alert: e.message
+  end
+
   private
 
   def set_portfolio

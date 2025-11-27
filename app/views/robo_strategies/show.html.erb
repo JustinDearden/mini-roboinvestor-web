@@ -1,37 +1,64 @@
 <div class="panel">
   <div class="panel__header">
-    <h1><%= @robo_strategy.name %></h1>
     <div>
-      <%= link_to "Edit", edit_robo_strategy_path(@robo_strategy), class: "btn" %>
+      <h1 style="margin:0"><%= @robo_strategy.name %></h1>
+      <div class="muted" style="margin-top:2px; font-size:13px;">
+        Drift: <%= @robo_strategy.drift_threshold_pct %> •
+        Preset: <%= @robo_strategy.is_preset ? "Yes" : "No" %> •
+        Active: <%= @robo_strategy.active ? "Yes" : "No" %>
+      </div>
+    </div>
+    <div class="form__actions" style="margin:0">
+      <%= link_to "Edit", edit_robo_strategy_path(@robo_strategy), class: "btn btn--ghost" %>
       <%= link_to "Delete", robo_strategy_path(@robo_strategy), data: { turbo_method: :delete, turbo_confirm: "Delete this strategy?" }, class: "btn btn--danger" %>
       <%= link_to "Back", robo_strategies_path, class: "btn btn--ghost" %>
     </div>
   </div>
 
-  <div>
-    <dl class="definition-list">
-      <dt>Description</dt>
-      <dd><%= @robo_strategy.description.presence || "—" %></dd>
+  <% total_weight = @robo_strategy.robo_allocations.sum(:target_weight).to_d %>
+  <% tickers_count = @robo_strategy.robo_allocations.count %>
 
-      <dt>Drift Threshold</dt>
-      <dd><%= @robo_strategy.drift_threshold_pct %></dd>
-
-      <dt>Preset</dt>
-      <dd><%= @robo_strategy.is_preset ? "Yes" : "No" %></dd>
-
-      <dt>Active</dt>
-      <dd><%= @robo_strategy.active ? "Yes" : "No" %></dd>
-    </dl>
+  <div class="panel" style="margin-top:12px;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <div>
+        <div class="muted" style="font-size:13px;">Strategy Summary</div>
+        <div style="font-size:28px; font-weight:700;">
+          <%= number_with_precision(total_weight, precision: 3) %> total weight
+        </div>
+        <div class="muted" style="margin-top:4px;">
+          <%= tickers_count %> <%= "ticker".pluralize(tickers_count) %> • Drift threshold: <%= @robo_strategy.drift_threshold_pct %>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <div class="panel" style="margin-top:12px;">
+    <table class="table">
+      <tbody>
+        <tr>
+          <th style="width:220px;">Description</th>
+          <td><%= @robo_strategy.description.presence || "—" %></td>
+        </tr>
+        <tr>
+          <th>Preset</th>
+          <td><%= @robo_strategy.is_preset ? "Yes" : "No" %></td>
+        </tr>
+        <tr>
+          <th>Active</th>
+          <td><%= @robo_strategy.active ? "Yes" : "No" %></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
+</div>
 
   <div class="spacer"></div>
 
-  <div class="panel">
-    <h2>Allocations</h2>
+  <div class="panel" style="margin-top:12px;">
+    <h2 style="margin-top:0">Allocations</h2>
 
     <% if @robo_strategy.robo_allocations.any? %>
-      <table class="table">
+      <table class="table table--right-amount">
         <thead>
           <tr>
             <th>Ticker</th>
@@ -43,9 +70,9 @@
           <% @robo_strategy.robo_allocations.includes(:security).each do |alloc| %>
             <tr>
               <td><%= alloc.security&.symbol %></td>
-              <td><%= alloc.target_weight %></td>
+              <td><%= number_to_percentage(alloc.target_weight.to_f * 100, precision: 1) %></td>
               <td class="text-right">
-                <%= link_to "Remove", robo_strategy_robo_allocation_path(@robo_strategy, alloc), data: { turbo_method: :delete, turbo_confirm: "Remove this allocation?" }, class: "btn btn--sm btn--danger" %>
+                <%= link_to "Remove", robo_strategy_robo_allocation_path(@robo_strategy, alloc), data: { turbo_method: :delete, turbo_confirm: "Remove this allocation?" }, class: "btn btn--ghost btn--danger" %>
               </td>
             </tr>
           <% end %>

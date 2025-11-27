@@ -263,6 +263,7 @@ body {
   font-size: 13px;
 }
 .form input[type='text'],
+.form input[type='date'],
 .form select,
 .form textarea {
   background: var(--panel-2);
@@ -270,6 +271,36 @@ body {
   color: var(--text);
   border-radius: 10px;
   padding: 10px 12px;
+  width: 100%;
+  min-height: 42px;
+  cursor: pointer; /* make the whole control feel clickable */
+}
+
+/* Make entire date input open the calendar (WebKit: Safari/Chrome) */
+.form input[type='date'] {
+  position: relative;
+}
+.form input[type='date']::-webkit-calendar-picker-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: transparent;
+  opacity: 0; /* invisible overlay capturing clicks */
+  cursor: pointer;
+}
+/* Ensure native dropdown menus use an opaque background (avoid transparency) */
+.form select {
+  -webkit-appearance: menulist;
+  appearance: menulist;
+  background-color: var(--panel);
+}
+.form select option,
+.form select optgroup {
+  background-color: var(--panel);
+  color: var(--text);
 }
 .form input[type='text']::placeholder,
 .form textarea::placeholder {
@@ -298,6 +329,103 @@ body {
   display: flex;
   gap: 10px;
   margin-top: 8px;
+}
+
+/* Settings/options rows with a clear title + control on the right */
+.option {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.option + .option {
+  margin-top: 10px;
+}
+.option__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.option__title {
+  font-weight: 600;
+}
+.option__hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.option--input .option__control {
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* push input flush right like toggles */
+}
+.option--input .option__control .form__input {
+  text-align: right;
+  width: 96px;
+  padding: 6px 10px;
+  height: 28px;
+  background: var(--panel-2);
+  border: 1px solid var(--btn-hover-border); /* visible even when not focused */
+  border-radius: 10px;
+}
+[data-theme='light'] .option--input .option__control .form__input {
+  background: #f7f9fd;
+  border-color: #c9d2e2;
+}
+/* Remove numeric spinners to keep the compact style consistent */
+.option--input .option__control .form__input::-webkit-outer-spin-button,
+.option--input .option__control .form__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Toggle switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+.switch__input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch__slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: background 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.switch__slider::before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 2px;
+  top: 2px;
+  background: #fff;
+  border-radius: 999px;
+  transition: transform 160ms ease;
+}
+.switch__input:focus + .switch__slider {
+  box-shadow: 0 0 0 3px rgba(106, 162, 255, 0.18);
+}
+[data-theme='light'] .switch__input:focus + .switch__slider {
+  box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.15);
+}
+.switch__input:checked + .switch__slider {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.switch__input:checked + .switch__slider::before {
+  transform: translateX(20px);
 }
 
 /* Numeric inputs inside tables: clearer contrast and alignment */
@@ -388,6 +516,54 @@ body {
 }
 
 /* Light mode: improve table action button hovers and add a danger style */
+[data-theme='light'] .scrollable {
+  scrollbar-color: #cbd5e1 transparent; /* slate-300 thumb */
+}
+.scrollable {
+  max-height: 280px; /* ~ header + 5 rows */
+  overflow-y: auto;
+}
+.panel--with-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.panel--with-scroll .scrollable {
+  flex: 1;
+  min-height: 0; /* allow child to shrink within flex container */
+  max-height: 360px; /* ensure internal scrolling is available */
+}
+.panel--fixed {
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+}
+.panel--fixed .scrollable {
+  flex: 1;
+  min-height: 0;
+  max-height: none; /* fill remaining height inside fixed panel */
+}
+.table--sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Right-align the Amount column in scoped tables */
+.table--right-amount th:nth-child(2),
+.table--right-amount td:nth-child(2) {
+  text-align: right;
+}
+
+/* Compact forms (use to reduce vertical spacing) */
+.form--compact {
+  gap: 10px;
+}
+.form--compact .form__row {
+  gap: 4px;
+}
+.form--compact .form__actions {
+  margin-top: 4px;
+}
 [data-theme='light'] .table .btn:hover {
   background: #eef2f9; /* slightly brighter than default hover for clarity on white panels */
   border-color: #c9d2e2;
