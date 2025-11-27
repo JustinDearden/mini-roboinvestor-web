@@ -1,8 +1,25 @@
 <div class="page">
-  <div class="page__header">
-    <h1>Edit Robo Strategy</h1>
+  <div class="panel">
+    <div class="panel__header">
+      <div>
+        <h1 style="margin:0">Edit Strategy</h1>
+        <div class="muted" style="margin-top:2px; font-size:13px;">
+          <strong><%= @robo_strategy.name %></strong> • Drift: <%= @robo_strategy.drift_threshold_pct %>
+        </div>
+      </div>
+      <div class="form__actions" style="margin:0">
+        <%= link_to "Back", robo_strategy_path(@robo_strategy), class: "btn btn--ghost" %>
+      </div>
+    </div>
+    <div class="muted">
+      Update the strategy’s description, drift threshold, and whether it’s preset/active. 
+      Allocations should sum to 1.0 (100%). You can add or adjust allocations below.
+    </div>
   </div>
-  <%= render "form" %>
+
+  <div class="panel" style="margin-top:12px;">
+    <%= render "form" %>
+  </div>
 </div>
 
 

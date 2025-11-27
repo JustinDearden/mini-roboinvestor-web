@@ -20,22 +20,48 @@
     <%= form.text_area :description, rows: 3, class: "form__textarea", placeholder: "Optional description of the strategy’s risk and objective" %>
   </div>
 
-  <div class="form__row">
-    <%= form.label :drift_threshold_pct, "Drift Threshold (0-1)", class: "form__label" %>
-    <%= form.number_field :drift_threshold_pct, step: 0.001, min: 0, max: 1, class: "form__input" %>
-    <p class="muted">How far actual weights can drift from target before rebalancing. Example: 0.05 for 5%.</p>
+  <div class="option option--input">
+    <div class="option__row">
+      <div>
+        <div class="option__title">Drift Threshold (0-1)</div>
+        <div class="option__hint">How far actual weights can drift from target before rebalancing. Example: 0.05 for 5%.</div>
+      </div>
+      <div class="option__control">
+        <%= form.number_field :drift_threshold_pct,
+              step: 0.001,
+              min: 0,
+              max: 1,
+              placeholder: "0.05",
+              inputmode: "decimal",
+              class: "form__input input--numeric" %>
+      </div>
+    </div>
   </div>
 
-  <div class="form__row">
-    <label class="form__label">Preset?</label>
-    <%= form.check_box :is_preset %>
-    <p class="muted">Mark as a built-in template.</p>
+  <div class="option">
+    <div class="option__row">
+      <div>
+        <div class="option__title">Preset</div>
+        <div class="option__hint">Mark as a built-in template.</div>
+      </div>
+      <label class="switch">
+        <%= form.check_box :is_preset, class: "switch__input" %>
+        <span class="switch__slider"></span>
+      </label>
+    </div>
   </div>
 
-  <div class="form__row">
-    <label class="form__label">Active?</label>
-    <%= form.check_box :active %>
-    <p class="muted">Inactive strategies won’t be available for new portfolios.</p>
+  <div class="option">
+    <div class="option__row">
+      <div>
+        <div class="option__title">Active</div>
+        <div class="option__hint">Inactive strategies won’t be available for new portfolios.</div>
+      </div>
+      <label class="switch">
+        <%= form.check_box :active, class: "switch__input" %>
+        <span class="switch__slider"></span>
+      </label>
+    </div>
   </div>
 
   <div class="panel" data-controller="allocations">
@@ -95,9 +121,17 @@
     </template>
   </div>
 
-  <div class="form__row" style="margin-top:8px;">
-    <label class="form__label">Create a Portfolio from this strategy now?</label>
-    <%= check_box_tag :create_portfolio, "1" %>
+  <div class="option" style="margin-top:8px;">
+    <div class="option__row">
+      <div>
+        <div class="option__title">Create Portfolio Now</div>
+        <div class="option__hint">After saving, create a managed portfolio from this strategy.</div>
+      </div>
+      <label class="switch">
+        <%= check_box_tag :create_portfolio, "1", false, class: "switch__input" %>
+        <span class="switch__slider"></span>
+      </label>
+    </div>
   </div>
 
   <div class="form__actions">
