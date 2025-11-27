@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   resources :portfolios do
     member do
+      get :rebalance_preview
       post :rebalance
     end
     resources :portfolio_contributions, only: [ :create, :destroy ]

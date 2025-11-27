@@ -48,6 +48,16 @@ class PortfoliosController < ApplicationController
     redirect_to @portfolio, alert: e.message
   end
 
+  def rebalance_preview
+    @portfolio = Portfolio.find(params[:id])
+    service = Portfolios::RebalanceNow.new(@portfolio)
+    @result = service.call(preview: true, triggered_by: :manual)
+    @trades = @result[:trades]
+    render :rebalance_preview
+  rescue => e
+    redirect_to @portfolio, alert: e.message
+  end
+
   private
 
   def set_portfolio
