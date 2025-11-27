@@ -9,7 +9,7 @@ module Portfolios
     end
 
     # triggered_by: :manual, :deposit, :drift, :underperformance
-    def call(triggered_by: :manual, executed_at: Time.current)
+    def call(triggered_by: :manual, executed_at: Time.current, preview: false)
       raise "Portfolio must be managed by a strategy to rebalance" unless @portfolio.robo_strategy
 
       # 1) Compute available cash = contributions - net spend of past trades
@@ -42,18 +42,46 @@ module Portfolios
       trades = []
       deltas.each do |security_id, delta_value|
         price = latest_price_for(security_id)
+        if (price.nil? || price <= 0) && preview
+          # Try to fetch a fresh quote for preview
+          security = Security.find(security_id)
+          begin
+            Securities::ImportFromSymbol.new.call(security.symbol, mode: "quote")
+            price = latest_price_for(security_id)
+          rescue
+            price = nil
+          end
+        end
         next if price.nil? || price < MIN_PRICE
         qty = (delta_value / price)
-        next if qty.abs < EPSILON
-        if qty > 0
-          trades << { security_id: security_id, trade_type: "buy", quantity: qty.to_d, price: price }
-        else
-          trades << { security_id: security_id, trade_type: "sell", quantity: (-qty).to_d, price: price }
+        # Guardrail: don't propose selling more than we hold
+        if qty < 0
+          held_qty = @portfolio.portfolio_holdings.find_by(security_id: security_id)&.quantity.to_d
+          qty = [ -held_qty, qty ].max
         end
+        next if qty.abs < EPSILON
+        trade_type = qty > 0 ? "buy" : "sell"
+        trades << {
+          security_id: security_id,
+          symbol: Security.find(security_id).symbol,
+          trade_type: trade_type,
+          quantity: qty.abs.to_d,
+          price: price,
+          value: (qty.abs.to_d * price)
+        }
       end
 
-      # If no trades resulted (e.g., no prices), abort
-      raise "No trades to execute (missing prices or already on target)" if trades.empty?
+      # If no trades resulted (e.g., no prices), abort unless preview (we'll show empty preview)
+      if !preview
+        raise "No trades to execute (missing prices or already on target)" if trades.empty?
+      end
+
+      cash_after = available_cash
+      trades.each do |t|
+        cash_after += (t[:trade_type] == "sell" ? t[:value] : -t[:value])
+      end
+
+      return { executed_at: executed_at, trades_created: trades.size, trades: trades, cash_before: available_cash, cash_after: cash_after, preview: true } if preview
 
       # 5) Persist rebalancing event and apply trades to holdings
       ActiveRecord::Base.transaction do
@@ -76,7 +104,7 @@ module Portfolios
           apply_trade_to_holding(trade)
         end
 
-        return { executed_at: executed_at, trades_created: trades.size }
+        return { executed_at: executed_at, trades_created: trades.size, cash_before: available_cash, cash_after: cash_after, preview: false }
       end
     end
 

@@ -9,7 +9,7 @@
       <div class="form__actions" style="margin:0">
         <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn btn--ghost" %>
         <% if @portfolio.robo_strategy.present? %>
-          <%= button_to "Invest / Rebalance", rebalance_portfolio_path(@portfolio), method: :post, class: "btn btn--primary", form: { data: { turbo_confirm: "Create trades to reach target allocations?" } } %>
+          <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary" %>
         <% end %>
       <%= link_to "Delete", portfolio_path(@portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--danger" %>
         <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
@@ -79,23 +79,77 @@
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 items-start">
-    <div class="panel">
-      <h2>Holdings</h2>
+    <div class="panel md:col-span-2">
+      <div class="panel__header">
+        <h2 style="margin:0">Holdings</h2>
+        <% latest_price_date_all = PriceHistory.where(security_id: @portfolio.portfolio_holdings.select(:security_id)).maximum(:price_date) %>
+        <% if latest_price_date_all.present? %>
+          <div class="muted" style="font-size:12px;">Prices as of <%= latest_price_date_all.to_s %></div>
+        <% end %>
+      </div>
       <% if @portfolio.portfolio_holdings.any? %>
+        <% targets_by_security = {} %>
+        <% if @portfolio.robo_strategy.present? %>
+          <% @portfolio.robo_strategy.robo_allocations.includes(:security).each { |alloc| targets_by_security[alloc.security_id] = alloc.target_weight.to_d } %>
+        <% end %>
+        <% drift_threshold = @portfolio.robo_strategy&.drift_threshold_pct.to_d || 0.to_d %>
         <table class="table">
           <thead>
             <tr>
               <th>Ticker</th>
-              <th>Quantity</th>
-              <th>Avg. Cost</th>
+              <th>Qty</th>
+              <th>Avg Cost</th>
+              <th>Price</th>
+              <th>Market Value</th>
+              <th>Target</th>
+              <th>Actual</th>
+              <th>Drift</th>
+              <th>Unrealized P/L</th>
             </tr>
           </thead>
           <tbody>
             <% @portfolio.portfolio_holdings.includes(:security).each do |holding| %>
+              <% latest_row = PriceHistory.where(security_id: holding.security_id).order(price_date: :desc).limit(1).pluck(:price_date, :close).first %>
+              <% price_date = latest_row&.first %>
+              <% price = (latest_row&.last || 0).to_d %>
+              <% market_value = holding.quantity.to_d * price %>
+              <% target_weight = targets_by_security[holding.security_id] %>
+              <% actual_weight = portfolio_total.to_d > 0 ? (market_value / portfolio_total.to_d) : 0.to_d %>
+              <% drift = target_weight.present? ? (actual_weight - target_weight.to_d) : nil %>
+              <% pl_value = holding.average_cost.present? ? ((price - holding.average_cost.to_d) * holding.quantity.to_d) : nil %>
+              <% pl_pct = (holding.average_cost.to_d > 0 && pl_value) ? (pl_value / (holding.average_cost.to_d * holding.quantity.to_d)) : nil %>
+              <% drift_color = (drift && drift.abs > drift_threshold) ? "#ef4444" : "var(--muted)" %>
               <tr>
-                <td><%= holding.security&.symbol || "—" %></td>
-                <td><%= holding.quantity %></td>
-                <td><%= holding.average_cost || "—" %></td>
+                <td>
+                  <% if holding.security %>
+                    <%= link_to holding.security.symbol, security_path(holding.security) %>
+                  <% else %>
+                    —
+                  <% end %>
+                </td>
+                <td><%= number_with_precision(holding.quantity, precision: 4) %></td>
+                <td><%= holding.average_cost.present? ? number_to_currency(holding.average_cost, unit: @portfolio.base_currency) : "—" %></td>
+                <td>
+                  <%= price.positive? ? number_to_currency(price, unit: @portfolio.base_currency) : "—" %>
+                </td>
+                <td><%= number_to_currency(market_value, unit: @portfolio.base_currency) %></td>
+                <td><%= target_weight.present? ? number_to_percentage(target_weight.to_f * 100, precision: 1) : "—" %></td>
+                <td><%= number_to_percentage(actual_weight.to_f * 100, precision: 1) %></td>
+                <td style="color:<%= drift_color %>">
+                  <%= drift.nil? ? "—" : number_to_percentage(drift.to_f * 100, precision: 1) %>
+                </td>
+                <td>
+                  <% if pl_value %>
+                    <span style="color:<%= pl_value >= 0 ? 'var(--success)' : '#ef4444' %>">
+                      <%= number_to_currency(pl_value, unit: @portfolio.base_currency) %>
+                      <% if pl_pct %>
+                        (<%= number_to_percentage(pl_pct.to_f * 100, precision: 1) %>)
+                      <% end %>
+                    </span>
+                  <% else %>
+                    —
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           </tbody>

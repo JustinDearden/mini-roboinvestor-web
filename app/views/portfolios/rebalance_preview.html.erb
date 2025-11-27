@@ -1,0 +1,70 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1 style="margin:0">Rebalance Preview</h1>
+    <div class="form__actions" style="margin:0">
+      <%= link_to "Back", portfolio_path(@portfolio), class: "btn btn--ghost" %>
+    </div>
+  </div>
+  <p class="muted">No changes have been made yet. Review the suggested trades and confirm to apply.</p>
+</div>
+
+<div class="panel" style="margin-top:12px;">
+  <div class="panel__header">
+    <h2 style="margin:0">Summary</h2>
+  </div>
+  <table class="table">
+    <tbody>
+      <tr>
+        <th style="width:220px;">Available cash before</th>
+        <td><%= number_to_currency(@result[:cash_before], unit: @portfolio.base_currency) %></td>
+      </tr>
+      <tr>
+        <th>Cash after</th>
+        <td><%= number_to_currency(@result[:cash_after], unit: @portfolio.base_currency) %></td>
+      </tr>
+      <tr>
+        <th>Proposed trades</th>
+        <td><%= @result[:trades].size %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="margin-top:12px;">
+  <h2 style="margin-top:0">Proposed trades</h2>
+  <% if @trades.any? %>
+    <table class="table table--right-amount">
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Type</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @trades.each do |t| %>
+          <tr>
+            <td><%= t[:symbol] %></td>
+            <td><%= t[:trade_type].capitalize %></td>
+            <td><%= number_with_precision(t[:quantity], precision: 4) %></td>
+            <td><%= number_to_currency(t[:price], unit: @portfolio.base_currency) %></td>
+            <td><%= number_to_currency(t[:value], unit: @portfolio.base_currency) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="form__actions" style="margin-top:12px;">
+      <%= button_to "Confirm and Execute", rebalance_portfolio_path(@portfolio), method: :post, class: "btn btn--primary", form: { data: { turbo_confirm: "Execute these trades now?" } } %>
+      <%= link_to "Cancel", portfolio_path(@portfolio), class: "btn" %>
+    </div>
+  <% else %>
+    <p class="muted">No trades are required (prices missing or portfolio already on target).</p>
+    <div class="form__actions" style="margin-top:12px;">
+      <%= link_to "Back", portfolio_path(@portfolio), class: "btn" %>
+    </div>
+  <% end %>
+</div>
+
+
