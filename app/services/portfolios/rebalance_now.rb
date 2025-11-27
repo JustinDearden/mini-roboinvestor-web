@@ -57,7 +57,7 @@ module Portfolios
         # Guardrail: don't propose selling more than we hold
         if qty < 0
           held_qty = @portfolio.portfolio_holdings.find_by(security_id: security_id)&.quantity.to_d
-          qty = [-held_qty, qty].max
+          qty = [ -held_qty, qty ].max
         end
         next if qty.abs < EPSILON
         trade_type = qty > 0 ? "buy" : "sell"
