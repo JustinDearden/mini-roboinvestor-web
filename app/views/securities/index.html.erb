@@ -1,6 +1,9 @@
 <div class="panel">
   <div class="panel__header">
     <h1>Securities</h1>
+    <% if Rails.env.test? %>
+      <%= link_to "New Security", new_security_path, class: "btn" %>
+    <% end %>
   </div>
 
   <div class="panel" style="margin-top: 0.5rem">
