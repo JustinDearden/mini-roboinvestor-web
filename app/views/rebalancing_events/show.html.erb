@@ -1,0 +1,61 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1 style="margin:0">Rebalance on <%= @event.executed_at.strftime("%Y-%m-%d %H:%M") %></h1>
+    <div class="form__actions" style="margin:0">
+      <%= link_to "History", portfolio_rebalancing_events_path(@portfolio), class: "btn btn--ghost" %>
+      <%= link_to "Re-run with latest prices", rerun_preview_portfolio_rebalancing_event_path(@portfolio, @event), class: "btn btn--primary" %>
+    </div>
+  </div>
+  <table class="table">
+    <tbody>
+      <tr>
+        <th style="width:220px;">Triggered by</th>
+        <td><%= @event.triggered_by %></td>
+      </tr>
+      <tr>
+        <th>Total value before</th>
+        <td><%= @event.total_value_before.present? ? number_to_currency(@event.total_value_before, unit: @portfolio.base_currency) : "—" %></td>
+      </tr>
+      <tr>
+        <th>Total value after</th>
+        <td><%= @event.total_value_after.present? ? number_to_currency(@event.total_value_after, unit: @portfolio.base_currency) : "—" %></td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td><%= @event.notes.presence || "—" %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="margin-top:12px;">
+  <h2 style="margin-top:0">Trades</h2>
+  <% if @event.trades.any? %>
+    <table class="table table--right-amount">
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Type</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @event.trades.includes(:security).each do |t| %>
+          <tr>
+            <td><%= t.security&.symbol || "—" %></td>
+            <td><%= t.trade_type.capitalize %></td>
+            <td><%= number_with_precision(t.quantity, precision: 4) %></td>
+            <td><%= number_to_currency(t.price, unit: @portfolio.base_currency) %></td>
+            <td><%= number_to_currency(t.quantity.to_d * t.price.to_d, unit: @portfolio.base_currency) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">No trades recorded on this event.</p>
+  <% end %>
+</div>
+
+

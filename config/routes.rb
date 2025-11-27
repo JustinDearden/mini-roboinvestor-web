@@ -20,6 +20,11 @@ Rails.application.routes.draw do
       get :rebalance_preview
       post :rebalance
     end
+    resources :rebalancing_events, only: [ :index, :show ] do
+      member do
+        get :rerun_preview
+      end
+    end
     resources :portfolio_contributions, only: [ :create, :destroy ]
   end
   resources :robo_strategies do

@@ -11,6 +11,7 @@
         <% if @portfolio.robo_strategy.present? %>
           <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary" %>
         <% end %>
+        <%= link_to "Rebalancing History", portfolio_rebalancing_events_path(@portfolio), class: "btn" %>
       <%= link_to "Delete", portfolio_path(@portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--danger" %>
         <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
     </div>
