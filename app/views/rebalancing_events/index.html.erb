@@ -1,0 +1,38 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1 style="margin:0">Rebalancing History</h1>
+    <div class="form__actions" style="margin:0">
+      <%= link_to "Back to Portfolio", portfolio_path(@portfolio), class: "btn btn--ghost" %>
+    </div>
+  </div>
+  <% if @events.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Triggered by</th>
+          <th>Trades</th>
+          <th>Total value before</th>
+          <th>Total value after</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @events.each do |ev| %>
+          <tr>
+            <td><%= ev.executed_at.strftime("%Y-%m-%d %H:%M") %></td>
+            <td><%= ev.triggered_by %></td>
+            <td><%= ev.trades.count %></td>
+            <td><%= ev.total_value_before.present? ? number_to_currency(ev.total_value_before, unit: @portfolio.base_currency) : "—" %></td>
+            <td><%= ev.total_value_after.present? ? number_to_currency(ev.total_value_after, unit: @portfolio.base_currency) : "—" %></td>
+            <td><%= link_to "View", portfolio_rebalancing_event_path(@portfolio, ev), class: "btn" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="muted">No rebalancing events yet.</p>
+  <% end %>
+</div>
+
+

@@ -85,11 +85,20 @@ module Portfolios
 
       # 5) Persist rebalancing event and apply trades to holdings
       ActiveRecord::Base.transaction do
+        # Snapshot allocations before applying trades
+        before_allocs = current_values.transform_keys { |sid| Security.find(sid).symbol }
+        if total_after > 0
+          before_allocs.transform_values! { |v| (v / total_after).to_f }
+        end
+
         event = @portfolio.rebalancing_events.create!(
           robo_strategy: @portfolio.robo_strategy,
           triggered_by: triggered_by,
           notes: "Auto-generated rebalancing",
-          executed_at: executed_at
+          executed_at: executed_at,
+          total_value_before: total_after,
+          total_value_after: total_after, # same immediately after at mark-to-market
+          before_allocations: before_allocs
         )
 
         trades.each do |t|
@@ -102,6 +111,23 @@ module Portfolios
             executed_at: executed_at
           )
           apply_trade_to_holding(trade)
+        end
+
+        # After allocations snapshot (recompute using same pricing)
+        after_values = current_market_values_by_security
+        trades.each do |t|
+          # Update after_values at the same price point used for trades
+          sid = t[:security_id]
+          mv = after_values[sid].to_d
+          mv += (t[:trade_type] == "buy" ? t[:value] : -t[:value])
+          after_values[sid] = mv
+        end
+        if total_after > 0
+          event.update!(
+            after_allocations: after_values.transform_keys { |sid| Security.find(sid).symbol }
+                                        .transform_values { |v| (v.to_d / total_after).to_f },
+            total_value_after: total_after
+          )
         end
 
         return { executed_at: executed_at, trades_created: trades.size, cash_before: available_cash, cash_after: cash_after, preview: false }
