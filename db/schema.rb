@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_24_001200) do
+ActiveRecord::Schema[8.1].define(version: 2025_11_29_000100) do
   create_table "portfolio_contributions", force: :cascade do |t|
     t.decimal "amount", precision: 18, scale: 2, null: false
     t.datetime "contributed_at", null: false
@@ -39,9 +39,11 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_24_001200) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "name", null: false
+    t.string "price_feed", default: "alpha_vantage", null: false
     t.integer "robo_strategy_id"
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_portfolios_on_name"
+    t.index ["price_feed"], name: "index_portfolios_on_price_feed"
     t.index ["robo_strategy_id"], name: "index_portfolios_on_robo_strategy_id"
   end
 
@@ -52,12 +54,17 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_24_001200) do
     t.decimal "high", precision: 18, scale: 6
     t.decimal "low", precision: 18, scale: 6
     t.decimal "open", precision: 18, scale: 6
+    t.integer "portfolio_id"
     t.date "price_date", null: false
     t.integer "security_id", null: false
+    t.string "source", default: "alpha_vantage", null: false
     t.datetime "updated_at", null: false
     t.bigint "volume"
-    t.index ["security_id", "price_date"], name: "index_price_histories_on_security_and_date", unique: true
+    t.index ["portfolio_id"], name: "index_price_histories_on_portfolio_id"
+    t.index ["security_id", "portfolio_id", "price_date", "source"], name: "index_price_histories_on_security_portfolio_date_source", unique: true
+    t.index ["security_id", "portfolio_id", "price_date"], name: "index_price_histories_on_security_portfolio_and_date"
     t.index ["security_id"], name: "index_price_histories_on_security_id"
+    t.index ["source"], name: "index_price_histories_on_source"
   end
 
   create_table "rebalancing_events", force: :cascade do |t|
@@ -136,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_24_001200) do
   add_foreign_key "portfolio_holdings", "portfolios"
   add_foreign_key "portfolio_holdings", "securities"
   add_foreign_key "portfolios", "robo_strategies"
+  add_foreign_key "price_histories", "portfolios"
   add_foreign_key "price_histories", "securities"
   add_foreign_key "rebalancing_events", "portfolios"
   add_foreign_key "rebalancing_events", "robo_strategies"

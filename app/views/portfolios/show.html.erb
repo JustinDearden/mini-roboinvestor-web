@@ -7,12 +7,10 @@
         </div>
       </div>
       <div class="form__actions" style="margin:0">
-        <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn btn--ghost" %>
-        <% if @portfolio.robo_strategy.present? %>
-          <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary" %>
+        <% unless (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") || params[:show_sim].to_s == "1" %>
+          <%= link_to "Start Simulation", portfolio_path(@portfolio, show_sim: 1) + "#simulation", class: "btn" %>
         <% end %>
-        <%= link_to "Rebalancing History", portfolio_rebalancing_events_path(@portfolio), class: "btn" %>
-      <%= link_to "Delete", portfolio_path(@portfolio), data: { turbo_method: :delete, turbo_confirm: "Delete this portfolio?" }, class: "btn btn--danger" %>
+        <%= link_to "Edit", edit_portfolio_path(@portfolio), class: "btn btn--ghost" %>
         <%= link_to "Back to Portfolios", portfolios_path, class: "btn btn--ghost" %>
     </div>
   </div>
@@ -20,7 +18,12 @@
   <div>
     <%# Compute summary: holdings value, cash balance, total %>
     <% holdings_value = @portfolio.portfolio_holdings.includes(:security).sum do |h| 
-         price = PriceHistory.where(security_id: h.security_id).order(price_date: :desc).limit(1).pluck(:close).first
+         if @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator"
+           price = PriceHistory.where(security_id: h.security_id, portfolio_id: @portfolio.id).order(updated_at: :desc).limit(1).pluck(:close).first
+           price ||= PriceHistory.where(security_id: h.security_id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:close).first
+         else
+           price = PriceHistory.where(security_id: h.security_id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:close).first
+         end
          (h.quantity.to_d * (price.to_d rescue 0.to_d))
        end %>
     <% total_contrib = @portfolio.portfolio_contributions.sum(:amount).to_d %>
@@ -79,14 +82,33 @@
   </div>
   </div>
 
+  <!-- Simulation Controls (moved under Holdings) -->
+
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 items-start">
     <div class="panel md:col-span-2">
       <div class="panel__header">
-        <h2 style="margin:0">Holdings</h2>
-        <% latest_price_date_all = PriceHistory.where(security_id: @portfolio.portfolio_holdings.select(:security_id)).maximum(:price_date) %>
-        <% if latest_price_date_all.present? %>
-          <div class="muted" style="font-size:12px;">Prices as of <%= latest_price_date_all.to_s %></div>
-        <% end %>
+        <div style="display:grid; grid-template-columns: 1fr; gap:6px; width:100%;">
+          <!-- Actions row (right-aligned) -->
+          <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <% if @portfolio.robo_strategy.present? %>
+              <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary" %>
+            <% end %>
+            <%= link_to "Rebalancing History", portfolio_rebalancing_events_path(@portfolio), class: "btn" %>
+          </div>
+          <!-- Compute latest price date before rendering the label row -->
+          <% if @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator" %>
+            <% latest_price_date_all = PriceHistory.where(security_id: @portfolio.portfolio_holdings.select(:security_id), portfolio_id: @portfolio.id).maximum(:price_date) %>
+          <% else %>
+            <% latest_price_date_all = PriceHistory.where(security_id: @portfolio.portfolio_holdings.select(:security_id), portfolio_id: nil).maximum(:price_date) %>
+          <% end %>
+          <!-- Second row: title on left, price date on right -->
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <h2 style="margin:0">Holdings</h2>
+            <% if latest_price_date_all.present? %>
+              <div class="muted" style="font-size:12px;">Prices as of <%= latest_price_date_all.to_s %></div>
+            <% end %>
+          </div>
+        </div>
       </div>
       <% if @portfolio.portfolio_holdings.any? %>
         <% targets_by_security = {} %>
@@ -110,7 +132,11 @@
           </thead>
           <tbody>
             <% @portfolio.portfolio_holdings.includes(:security).each do |holding| %>
-              <% latest_row = PriceHistory.where(security_id: holding.security_id).order(price_date: :desc).limit(1).pluck(:price_date, :close).first %>
+              <% if @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator" %>
+                <% latest_row = PriceHistory.where(security_id: holding.security_id, portfolio_id: @portfolio.id).order(updated_at: :desc).limit(1).pluck(:price_date, :close).first %>
+              <% else %>
+                <% latest_row = PriceHistory.where(security_id: holding.security_id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:price_date, :close).first %>
+              <% end %>
               <% price_date = latest_row&.first %>
               <% price = (latest_row&.last || 0).to_d %>
               <% market_value = holding.quantity.to_d * price %>
@@ -159,6 +185,103 @@
         <p>No holdings yet.</p>
       <% end %>
     </div>
+
+    <!-- Simulation Controls (under Holdings) -->
+    <% if (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") || params[:show_sim].to_s == "1" %>
+      <div id="simulation" class="panel md:col-span-2" style="margin-top: 12px;">
+        <div class="panel__header">
+          <h2 style="margin:0">Simulation</h2>
+        </div>
+        <p class="muted" style="margin-top:0; font-size:13px;">Configure parameters and start/refresh simulated prices for this portfolio.</p>
+        <%= form_with url: simulate_prices_portfolio_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { turbo_confirm: "Run simulation with these parameters?" } do %>
+          <!-- Mode -->
+          <div class="option">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Mode</div>
+                <div class="option__hint">Daily uses a single close price; Intraday generates interval data.</div>
+              </div>
+              <div class="option__control" style="display:flex; gap:16px;">
+                <label>
+                  <%= radio_button_tag :mode, "daily", true %> Daily close
+                </label>
+                <label>
+                  <%= radio_button_tag :mode, "intraday", false %> Intraday
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="option option--input">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Seed (optional)</div>
+                <div class="option__hint">Fix randomness for reproducible runs.</div>
+              </div>
+              <div class="option__control">
+                <%= number_field_tag :seed, nil, class: "form__input input--numeric", step: 1 %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intraday settings -->
+          <div class="option option--input">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Intraday Settings</div>
+                <div class="option__hint">Only applied when Mode = Intraday.</div>
+              </div>
+              <div class="option__control" style="display:flex; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <label class="form__label" style="display:block; margin-bottom:4px;">Interval (sec)</label>
+                  <%= number_field_tag :interval_seconds, 60, class: "form__input input--numeric", min: 5, step: 1 %>
+                </div>
+                <div>
+                  <label class="form__label" style="display:block; margin-bottom:4px;">Duration (min)</label>
+                  <%= number_field_tag :duration_minutes, 390, class: "form__input input--numeric", min: 1, step: 1 %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-ticker profiles -->
+          <div class="panel" style="margin-top:12px;">
+            <div class="panel__header">
+              <h3 style="margin:0">Per‑ticker Profiles</h3>
+              <span class="muted">Override the default behavior for each symbol.</span>
+            </div>
+            <% if @portfolio.robo_strategy.present? %>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th style="width:220px;">Profile</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @portfolio.robo_strategy.robo_allocations.includes(:security).each do |alloc| %>
+                    <tr>
+                      <td><%= alloc.security.symbol %></td>
+                      <td>
+                        <%= select_tag "symbols[#{alloc.security.symbol}][profile]",
+                              options_for_select([["Calm", "CALM"], ["Balanced", "BALANCED"], ["Chaos", "CHAOS"]], "BALANCED"),
+                              class: "form__select" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% else %>
+              <p class="muted">No strategy configured; add a strategy to select per‑ticker settings.</p>
+            <% end %>
+          </div>
+
+          <div class="form__actions">
+            <%= hidden_field_tag :result_type, "close" %>
+            <%= submit_tag "Start Simulation", class: "btn btn--primary" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
 
     <!-- Add Contribution card (stacked single-column form) -->
     <div class="panel panel--fixed md:col-start-1">
