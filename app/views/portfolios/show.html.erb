@@ -3,7 +3,7 @@
       <div>
         <h1 style="margin:0"><%= @portfolio.name %></h1>
         <div class="muted" style="margin-top:2px; font-size:13px;">
-          <%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %> • <%= @portfolio.base_currency %><% if @portfolio.robo_strategy.present? %> • <%= @portfolio.robo_strategy.name %><% end %>
+          <%= (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") ? "Simulated" : (@portfolio.robo_strategy.present? ? "Managed" : "Self-managed") %> • <%= @portfolio.base_currency %><% if @portfolio.robo_strategy.present? %> • <%= @portfolio.robo_strategy.name %><% end %>
         </div>
       </div>
       <div class="form__actions" style="margin:0">
@@ -51,7 +51,7 @@
         <tbody>
           <tr>
             <th style="width:220px;">Account Type</th>
-            <td><%= @portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></td>
+            <td><%= (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") ? "Simulated" : (@portfolio.robo_strategy.present? ? "Managed" : "Self-managed") %></td>
           </tr>
           <tr>
             <th>Description</th>
