@@ -20,7 +20,11 @@
         <% @portfolios.each do |portfolio| %>
           <tr>
             <td><%= link_to portfolio.name, portfolio_path(portfolio) %></td>
-            <td><span class="muted"><%= portfolio.robo_strategy.present? ? "Managed" : "Self-managed" %></span></td>
+            <td>
+              <span class="muted">
+                <%= portfolio.respond_to?(:price_feed) && portfolio.price_feed == "simulator" ? "Simulated" : (portfolio.robo_strategy.present? ? "Managed" : "Self-managed") %>
+              </span>
+            </td>
             <td><%= portfolio.base_currency %></td>
             <td><%= portfolio.robo_strategy&.name || "—" %></td>
             <td><%= portfolio.portfolio_holdings.count %></td>

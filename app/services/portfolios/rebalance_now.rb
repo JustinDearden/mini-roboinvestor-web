@@ -147,7 +147,14 @@ module Portfolios
     end
 
     def latest_price_for(security_id)
-      PriceHistory.where(security_id: security_id).order(price_date: :desc).limit(1).pluck(:close).first&.to_d
+      # Prefer portfolio-scoped simulator prices when portfolio is configured for simulator
+      if @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator"
+        # Prefer most recently updated simulator row (we overwrite same-day rows)
+        ph = PriceHistory.where(security_id: security_id, portfolio_id: @portfolio.id)
+                         .order(updated_at: :desc).limit(1).pluck(:close).first
+        return ph.to_d if ph
+      end
+      PriceHistory.where(security_id: security_id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:close).first&.to_d
     end
 
     def apply_trade_to_holding(trade)

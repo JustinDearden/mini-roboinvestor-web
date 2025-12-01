@@ -13,7 +13,8 @@
     </div>
   </div>
 
-  <% latest = @security.price_histories.order(price_date: :desc).first %>
+  <% real_prices = @security.price_histories.where(portfolio_id: nil) %>
+  <% latest = real_prices.order(price_date: :desc).first %>
 
   <div class="panel" style="margin-top: 0">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
@@ -59,10 +60,10 @@
   <div class="panel">
     <div class="panel__header">
       <h2 style="margin: 0">Price History</h2>
-      <div class="muted">Records: <%= @security.price_histories.count %></div>
+      <div class="muted">Records: <%= real_prices.count %></div>
     </div>
-    <% if @security.price_histories.exists? %>
-      <% rows = @security.price_histories.order(price_date: :desc).limit(10) %>
+    <% if real_prices.exists? %>
+      <% rows = real_prices.order(price_date: :desc).limit(10) %>
       <table class="table">
         <thead>
           <tr>
