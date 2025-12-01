@@ -27,9 +27,15 @@ class PortfoliosController < ApplicationController
 
   def update
     if @portfolio.update(portfolio_params)
-      redirect_to @portfolio, notice: "Portfolio was successfully updated."
+      respond_to do |format|
+        format.html { redirect_to @portfolio, notice: "Portfolio was successfully updated." }
+        format.json { head :no_content }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: { errors: @portfolio.errors.full_messages }, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -197,6 +203,6 @@ class PortfoliosController < ApplicationController
   end
 
   def portfolio_params
-    params.require(:portfolio).permit(:name, :description, :base_currency, :robo_strategy_id)
+    params.require(:portfolio).permit(:name, :description, :base_currency, :robo_strategy_id, :auto_rebalance_on_deposit)
   end
 end

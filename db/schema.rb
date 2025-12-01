@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_29_000100) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_01_010100) do
   create_table "portfolio_contributions", force: :cascade do |t|
     t.decimal "amount", precision: 18, scale: 2, null: false
     t.datetime "contributed_at", null: false
@@ -35,6 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_29_000100) do
   end
 
   create_table "portfolios", force: :cascade do |t|
+    t.boolean "auto_rebalance_on_deposit", default: false, null: false
     t.string "base_currency", default: "USD", null: false
     t.datetime "created_at", null: false
     t.text "description"
@@ -42,6 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_29_000100) do
     t.string "price_feed", default: "alpha_vantage", null: false
     t.integer "robo_strategy_id"
     t.datetime "updated_at", null: false
+    t.index ["auto_rebalance_on_deposit"], name: "index_portfolios_on_auto_rebalance_on_deposit"
     t.index ["name"], name: "index_portfolios_on_name"
     t.index ["price_feed"], name: "index_portfolios_on_price_feed"
     t.index ["robo_strategy_id"], name: "index_portfolios_on_robo_strategy_id"

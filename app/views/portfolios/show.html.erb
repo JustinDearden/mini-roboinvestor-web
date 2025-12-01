@@ -97,8 +97,21 @@
         <div style="display:grid; grid-template-columns: 1fr; gap:6px; width:100%;">
           <!-- Actions row (right-aligned) -->
           <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-            <% if @portfolio.robo_strategy.present? %>
-              <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary" %>
+            <div class="option" style="padding:8px 12px;">
+              <div class="option__row" style="gap:8px;">
+                <div class="muted" style="font-size:12px;">Auto‑invest on deposit</div>
+                <div class="option__control">
+                  <%= form_with model: @portfolio, url: portfolio_path(@portfolio), method: :patch, html: { style: "display:inline-flex; align-items:center; margin:0;", data: { controller: "toggle-patch", action: "submit->toggle-patch#submit" } } do |f| %>
+                    <label class="switch" title="When on, deposits will auto‑rebalance this portfolio.">
+                      <%= f.check_box :auto_rebalance_on_deposit, class: "switch__input", onchange: "this.form.requestSubmit()" %>
+                      <span class="switch__slider"></span>
+                    </label>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+            <% if @portfolio.robo_strategy.present? && !@portfolio.auto_rebalance_on_deposit %>
+              <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary", id: "rebalance_button" %>
             <% end %>
             <%= link_to "Rebalancing History", portfolio_rebalancing_events_path(@portfolio), class: "btn" %>
           </div>
