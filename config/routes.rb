@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   resources :securities, only: [ :index, :show, :new, :create, :destroy ] do
     collection do
+      get :search
       post :import
     end
   end
