@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   resources :portfolios do
     member do
       get :rebalance_preview
+      get :drift_preview
       post :rebalance
       post :simulate_prices
       get :performance

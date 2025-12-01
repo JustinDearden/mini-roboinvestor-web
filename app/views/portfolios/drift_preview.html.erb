@@ -1,0 +1,36 @@
+<turbo-frame id="drift_suggestions">
+  <div class="panel">
+    <div class="panel__header">
+      <h2 style="margin:0">Drift Suggestions</h2>
+    </div>
+    <% if @trades.any? %>
+      <table class="table table--right-amount">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Type</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @trades.each do |t| %>
+            <tr>
+              <td><%= t[:symbol] %></td>
+              <td><%= t[:trade_type].capitalize %></td>
+              <td><%= number_with_precision(t[:quantity], precision: 4) %></td>
+              <td><%= number_to_currency(t[:price], unit: @portfolio.base_currency) %></td>
+              <td><%= number_to_currency(t[:value], unit: @portfolio.base_currency) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:8px;">This is a non‑executing preview. Use “Invest / Rebalance” to apply.</p>
+    <% else %>
+      <p class="muted">No trades suggested — portfolio appears within drift threshold or prices are missing.</p>
+    <% end %>
+  </div>
+</turbo-frame>
+
+

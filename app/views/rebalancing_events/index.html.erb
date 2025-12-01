@@ -11,6 +11,7 @@
         <tr>
           <th>Date</th>
           <th>Triggered by</th>
+          <th>Rationale</th>
           <th>Trades</th>
           <th>Total value before</th>
           <th>Total value after</th>
@@ -22,6 +23,18 @@
           <tr>
             <td><%= ev.executed_at.strftime("%Y-%m-%d %H:%M") %></td>
             <td><%= ev.triggered_by %></td>
+            <td class="muted">
+              <% case ev.triggered_by %>
+              <% when "deposit" %>
+                Auto-invest after deposit
+              <% when "drift" %>
+                Drift threshold exceeded
+              <% when "underperformance" %>
+                Underperformance rotation
+              <% else %>
+                Manual rebalance
+              <% end %>
+            </td>
             <td><%= ev.trades.count %></td>
             <td><%= ev.total_value_before.present? ? number_to_currency(ev.total_value_before, unit: @portfolio.base_currency) : "—" %></td>
             <td><%= ev.total_value_after.present? ? number_to_currency(ev.total_value_after, unit: @portfolio.base_currency) : "—" %></td>

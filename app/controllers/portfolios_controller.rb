@@ -88,11 +88,22 @@ class PortfoliosController < ApplicationController
   def rebalance_preview
     @portfolio = Portfolio.find(params[:id])
     service = Portfolios::RebalanceNow.new(@portfolio)
-    @result = service.call(preview: true, triggered_by: :manual)
+    trigger = (params[:reason].presence || :manual).to_sym
+    @result = service.call(preview: true, triggered_by: trigger)
     @trades = @result[:trades]
     render :rebalance_preview
   rescue => e
     redirect_to @portfolio, alert: e.message
+  end
+
+  def drift_preview
+    @portfolio = Portfolio.find(params[:id])
+    service = Portfolios::RebalanceNow.new(@portfolio)
+    @result = service.call(preview: true, triggered_by: :drift)
+    @trades = @result[:trades]
+    render :drift_preview
+  rescue => e
+    render inline: "<p class='muted'>#{ERB::Util.html_escape(e.message)}</p>", status: :unprocessable_entity
   end
 
   # POST /portfolios/:id/simulate_prices
