@@ -52,6 +52,6 @@ class RoboStrategiesController < ApplicationController
 
   def robo_strategy_params
     params.require(:robo_strategy).permit(:name, :description, :is_preset, :drift_threshold_pct, :active,
-      robo_allocations_attributes: [ :id, :security_id, :target_weight, :_destroy ])
+      robo_allocations_attributes: [ :id, :security_id, :target_weight, :section, :_destroy ])
   end
 end

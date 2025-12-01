@@ -75,10 +75,14 @@
       </div>
     </div>
 
+    <% has_section_col = RoboAllocation.column_names.include?("section") %>
     <table class="table" data-allocations-target="table">
       <thead>
         <tr>
           <th>Security</th>
+          <% if has_section_col %>
+            <th>Section</th>
+          <% end %>
           <th>Target Weight</th>
           <th style="width: 120px;">Remove</th>
         </tr>
@@ -89,6 +93,11 @@
             <td>
               <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
             </td>
+            <% if has_section_col %>
+              <td style="width: 220px;">
+                <%= alloc_fields.text_field :section, placeholder: "e.g., U.S. equities", class: "form__input" %>
+              </td>
+            <% end %>
             <td style="width: 180px;">
               <%= alloc_fields.text_field :target_weight, placeholder: "0.00", class: "form__input input--numeric weight-input", inputmode: "decimal", pattern: "[0-9]*[.,]?[0-9]*", title: "Enter a value between 0 and 1", "data-action": "input->allocations#recalc" %>
             </td>
@@ -109,6 +118,11 @@
           <td>
             <%= alloc_fields.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select", "data-action": "change->allocations#recalc" } %>
           </td>
+          <% if has_section_col %>
+            <td style="width: 220px;">
+              <%= alloc_fields.text_field :section, placeholder: "e.g., U.S. equities", class: "form__input" %>
+            </td>
+          <% end %>
           <td style="width: 180px;">
             <%= alloc_fields.text_field :target_weight, placeholder: "0.00", class: "form__input input--numeric weight-input", inputmode: "decimal", pattern: "[0-9]*[.,]?[0-9]*", title: "Enter a value between 0 and 1", "data-action": "input->allocations#recalc" %>
           </td>

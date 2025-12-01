@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_01_010100) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_01_010200) do
   create_table "portfolio_contributions", force: :cascade do |t|
     t.decimal "amount", precision: 18, scale: 2, null: false
     t.datetime "contributed_at", null: false
@@ -90,9 +90,11 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_01_010100) do
   create_table "robo_allocations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "robo_strategy_id", null: false
+    t.string "section"
     t.integer "security_id", null: false
     t.decimal "target_weight", precision: 5, scale: 4, null: false
     t.datetime "updated_at", null: false
+    t.index ["robo_strategy_id", "section"], name: "index_robo_allocations_on_robo_strategy_id_and_section"
     t.index ["robo_strategy_id", "security_id"], name: "index_robo_allocations_on_strategy_and_security", unique: true
     t.index ["robo_strategy_id"], name: "index_robo_allocations_on_robo_strategy_id"
     t.index ["security_id"], name: "index_robo_allocations_on_security_id"

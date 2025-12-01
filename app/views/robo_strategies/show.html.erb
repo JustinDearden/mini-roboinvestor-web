@@ -58,10 +58,14 @@
     <h2 style="margin-top:0">Allocations</h2>
 
     <% if @robo_strategy.robo_allocations.any? %>
+      <% has_section_col = RoboAllocation.column_names.include?("section") %>
       <table class="table table--right-amount">
         <thead>
           <tr>
             <th>Ticker</th>
+            <% if has_section_col %>
+              <th>Section</th>
+            <% end %>
             <th>Target Weight</th>
             <th></th>
           </tr>
@@ -70,6 +74,9 @@
           <% @robo_strategy.robo_allocations.includes(:security).each do |alloc| %>
             <tr>
               <td><%= alloc.security&.symbol %></td>
+              <% if has_section_col %>
+                <td class="muted"><%= alloc.section.presence || "—" %></td>
+              <% end %>
               <td><%= number_to_percentage(alloc.target_weight.to_f * 100, precision: 1) %></td>
               <td class="text-right">
                 <%= link_to "Remove", robo_strategy_robo_allocation_path(@robo_strategy, alloc), data: { turbo_method: :delete, turbo_confirm: "Remove this allocation?" }, class: "btn btn--ghost btn--danger" %>
@@ -91,6 +98,10 @@
       <div class="form__row">
         <%= f.label :security_id, "Security" %>
         <%= f.collection_select :security_id, Security.order(:symbol), :id, :symbol, { include_blank: "Select a security" }, { class: "form__select" } %>
+      </div>
+      <div class="form__row">
+        <%= f.label :section, "Section" %>
+        <%= f.text_field :section, placeholder: "e.g., U.S. equities", class: "form__input" %>
       </div>
       <div class="form__row">
         <%= f.label :target_weight, "Target Weight (0-1)" %>

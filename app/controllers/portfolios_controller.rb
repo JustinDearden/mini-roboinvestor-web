@@ -44,6 +44,10 @@ class PortfoliosController < ApplicationController
     redirect_to portfolios_path, notice: "Portfolio was successfully deleted."
   end
 
+  def breakdown
+    @portfolio = Portfolio.find(params[:id])
+  end
+
   # GET /portfolios/:id/performance.json
   # Returns aggregated portfolio value over time using holdings quantities * closing prices (+ constant current cash)
   def performance
