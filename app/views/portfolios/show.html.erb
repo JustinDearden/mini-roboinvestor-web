@@ -113,6 +113,9 @@
             <% if @portfolio.robo_strategy.present? && !@portfolio.auto_rebalance_on_deposit %>
               <%= link_to "Invest / Rebalance", rebalance_preview_portfolio_path(@portfolio), class: "btn btn--primary", id: "rebalance_button" %>
             <% end %>
+            <% if @portfolio.robo_strategy.present? %>
+              <%= link_to "Holdings Breakdown", breakdown_portfolio_path(@portfolio), class: "btn" %>
+            <% end %>
             <%= link_to "Rebalancing History", portfolio_rebalancing_events_path(@portfolio), class: "btn" %>
           </div>
           <!-- Compute latest price date before rendering the label row -->

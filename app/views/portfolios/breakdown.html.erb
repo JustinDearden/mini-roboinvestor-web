@@ -1,0 +1,85 @@
+<div class="panel">
+  <div class="panel__header">
+    <h1 style="margin:0">Strategy Breakdown</h1>
+    <div class="form__actions" style="margin:0">
+      <%= link_to "Back to Portfolio", portfolio_path(@portfolio), class: "btn" %>
+    </div>
+  </div>
+  <div class="muted">Grouped by sections on the strategy</div>
+</div>
+
+<% if @portfolio.robo_strategy.present? %>
+  <% grouped = @portfolio.robo_strategy.robo_allocations.includes(:security).group_by { |a| a.section.presence || "Uncategorized" } %>
+  <% holdings_by_security = @portfolio.portfolio_holdings.includes(:security).index_by(&:security_id) %>
+  <% grouped.keys.sort.each do |section_name| %>
+    <% allocs = grouped[section_name] %>
+    <% total_section_weight = allocs.sum { |a| a.target_weight.to_d } %>
+    <div class="panel" style="margin-top:12px;">
+      <div class="panel__header">
+        <h2 style="margin:0; font-size:22px;"><%= section_name %></h2>
+        <span class="muted">Target: <%= number_to_percentage(total_section_weight.to_f * 100, precision: 1) %></span>
+      </div>
+      <% allocs.each do |a| %>
+        <% pct, latest, prior = percent_change_for_security(a.security_id, days: 90) %>
+        <% holding = holdings_by_security[a.security_id] %>
+        <% price = latest_price_for_portfolio_security(@portfolio, a.security_id) %>
+        <% qty = holding&.quantity.to_d %>
+        <% avg_cost = holding&.average_cost&.to_d %>
+        <% mv = (qty && price) ? (qty * price) : nil %>
+        <% net_pct = (avg_cost && avg_cost.to_d > 0 && price) ? ((price - avg_cost) / avg_cost) : nil %>
+
+        <div style="display:flex; align-items:baseline; gap:10px; margin: 6px 0 8px 0;">
+          <div style="font-weight:700;"><%= link_to a.security.symbol, security_path(a.security) %></div>
+          <div class="muted" style="font-size:13px;"><%= a.security.name %></div>
+        </div>
+
+        <table class="table table--breakdown" style="margin-top: 0;">
+          <thead>
+            <tr>
+              <th style="width:120px;">Ticker</th>
+              <th style="width:120px;">Target</th>
+              <th style="width:140px;">Latest</th>
+              <th style="width:120px;">Shares</th>
+              <th style="width:140px;">Market value</th>
+              <th style="width:140px;">Net return</th>
+              <th style="width:140px;">90‑day change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><%= link_to a.security.symbol, security_path(a.security) %></td>
+              <td><%= number_to_percentage(a.target_weight.to_f * 100, precision: 1) %></td>
+              <td><%= latest.present? ? number_to_currency(latest, unit: @portfolio.base_currency) : "—" %></td>
+              <td><%= qty ? number_with_precision(qty, precision: 4) : "—" %></td>
+              <td><%= mv ? number_to_currency(mv, unit: @portfolio.base_currency) : "—" %></td>
+              <td>
+                <% if net_pct.nil? %>
+                  <span class="muted">—</span>
+                <% else %>
+                  <span style="color:<%= net_pct >= 0 ? 'var(--success)' : '#ef4444' %>">
+                    <%= net_pct >= 0 ? "+" : "" %><%= number_to_percentage(net_pct.to_f * 100, precision: 1) %>
+                  </span>
+                <% end %>
+              </td>
+              <td>
+                <% if pct.nil? %>
+                  <span class="muted">—</span>
+                <% else %>
+                  <span style="color:<%= pct >= 0 ? 'var(--success)' : '#ef4444' %>">
+                    <%= pct >= 0 ? "+" : "" %><%= number_to_percentage(pct * 100, precision: 1) %>
+                  </span>
+                <% end %>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="panel" style="margin-top:12px;">
+    <p class="muted">No strategy attached to this portfolio.</p>
+  </div>
+<% end %>
+
+

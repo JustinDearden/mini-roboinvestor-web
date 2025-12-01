@@ -242,6 +242,31 @@ body {
   color: var(--accent);
   text-decoration: none;
 }
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+}
+/* Breakdown tables: constrain name column so numbers align neatly */
+.table--breakdown {
+  table-layout: fixed; /* ensure fixed widths so long names don't stretch columns */
+}
+.table--breakdown th,
+.table--breakdown td {
+  overflow: hidden; /* allow ellipsis in fixed table layout */
+}
+.table--breakdown .name-col {
+  width: 42%;
+  max-width: 560px; /* keeps numeric cols aligned on wide screens */
+}
+@media (max-width: 900px) {
+  .table--breakdown .name-col { width: 46%; max-width: 360px; }
+}
+@media (max-width: 700px) {
+  .table--breakdown .name-col { width: 52%; max-width: 240px; }
+}
 .muted {
   color: var(--muted);
 }

@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     member do
       get :rebalance_preview
       get :drift_preview
+      get :breakdown
       post :rebalance
       post :simulate_prices
       get :performance

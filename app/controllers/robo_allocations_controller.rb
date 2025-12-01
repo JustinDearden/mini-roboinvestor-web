@@ -23,6 +23,6 @@ class RoboAllocationsController < ApplicationController
   end
 
   def robo_allocation_params
-    params.require(:robo_allocation).permit(:security_id, :target_weight)
+    params.require(:robo_allocation).permit(:security_id, :target_weight, :section)
   end
 end
