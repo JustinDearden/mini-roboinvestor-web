@@ -4,6 +4,3 @@ class AddPriceFeedToPortfolios < ActiveRecord::Migration[8.1]
     add_index :portfolios, :price_feed
   end
 end
-
-
-
