@@ -26,6 +26,14 @@
   <body>
     <%= render "shared/topbar" %>
     <main class="container">
+      <% if Rails.env.development? && alpha_vantage_missing? %>
+        <div class="flash-group">
+          <div class="flash alert">
+            Market data API key missing. Some imports/searches may fail or be rate‑limited.
+            Set <code>ALPHA_VANTAGE_API_KEY</code> or use the seeded demo data.
+          </div>
+        </div>
+      <% end %>
       <% if flash.any? %>
         <div class="flash-group">
           <% flash.each do |type, message| %>

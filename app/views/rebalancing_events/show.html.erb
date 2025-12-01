@@ -2,6 +2,7 @@
   <div class="panel__header">
     <h1 style="margin:0">Rebalance on <%= @event.executed_at.strftime("%Y-%m-%d %H:%M") %></h1>
     <div class="form__actions" style="margin:0">
+      <%= link_to "Back to Portfolio", portfolio_path(@portfolio), class: "btn" %>
       <%= link_to "History", portfolio_rebalancing_events_path(@portfolio), class: "btn btn--ghost" %>
       <%= link_to "Re-run with latest prices", rerun_preview_portfolio_rebalancing_event_path(@portfolio, @event), class: "btn btn--primary" %>
     </div>
