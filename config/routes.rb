@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       get :rebalance_preview
       post :rebalance
       post :simulate_prices
+      get :performance
     end
     resources :rebalancing_events, only: [ :index, :show ] do
       member do

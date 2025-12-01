@@ -1,5 +1,5 @@
 class PortfoliosController < ApplicationController
-  before_action :set_portfolio, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_portfolio, only: [ :show, :edit, :update, :destroy, :performance ]
 
   def index
     @portfolios = Portfolio.order(:name)
@@ -38,6 +38,37 @@ class PortfoliosController < ApplicationController
     redirect_to portfolios_path, notice: "Portfolio was successfully deleted."
   end
 
+  # GET /portfolios/:id/performance.json
+  # Returns aggregated portfolio value over time using holdings quantities * closing prices (+ constant current cash)
+  def performance
+    holding_pairs = @portfolio.portfolio_holdings.pluck(:security_id, :quantity)
+    if holding_pairs.empty?
+      render json: { points: [], base_currency: @portfolio.base_currency }
+      return
+    end
+    quantities_by_security = holding_pairs.to_h.transform_values { |q| q.to_d }
+    use_sim = @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator"
+    from_date = (params[:from].presence && Date.parse(params[:from]) rescue nil) || 180.days.ago.to_date
+    scope = PriceHistory.where(security_id: quantities_by_security.keys)
+    scope = scope.where(portfolio_id: (use_sim ? @portfolio.id : nil))
+    scope = scope.where("price_date >= ?", from_date).where.not(close: nil)
+    rows = scope.order(:price_date).pluck(:security_id, :price_date, :close)
+    by_date_total = Hash.new(0.to_d)
+    rows.each do |sid, d, close|
+      qty = quantities_by_security[sid]
+      next unless qty && close
+      by_date_total[d] += qty * close.to_d
+    end
+    # Add constant current cash to each point (approximation)
+    net_spend_sql = Arel.sql("CASE WHEN trade_type = 'buy' THEN quantity*price ELSE -quantity*price END")
+    total_contrib = @portfolio.portfolio_contributions.sum(:amount).to_d
+    net_spend = @portfolio.trades.sum(net_spend_sql).to_d
+    cash_balance = total_contrib - net_spend
+    points = by_date_total.sort.map { |(d, v)| { date: d, total: (v + cash_balance).to_f } }
+    render json: { points: points, base_currency: @portfolio.base_currency }
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
   def rebalance
     @portfolio = Portfolio.find(params[:id])
     service = Portfolios::RebalanceNow.new(@portfolio)
