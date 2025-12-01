@@ -30,6 +30,35 @@ class SecuritiesController < ApplicationController
     end
   end
 
+  def search
+    query = params[:q].presence || params[:query].presence || params[:term].presence
+    if query.blank?
+      render json: { results: [] }
+      return
+    end
+    client = MarketData::AlphaVantageClient.new
+    unless client.enabled?
+      render json: { error: "Alpha Vantage API key not configured" }, status: :unprocessable_entity
+      return
+    end
+    raw = client.search_symbol(query)
+    matches = raw.is_a?(Hash) ? raw["bestMatches"] : []
+    results = Array(matches).first(10).map do |m|
+      {
+        symbol: m["1. symbol"],
+        name: m["2. name"],
+        raw_type: m["3. type"],
+        type: m["3. type"].to_s.downcase,
+        region: m["4. region"],
+        currency: m["8. currency"],
+        matchScore: m["9. matchScore"]
+      }
+    end
+    render json: { results: results }
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   def import
     symbol = params[:symbol].to_s.strip
     mode = "quote"

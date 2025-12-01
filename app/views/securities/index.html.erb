@@ -7,6 +7,20 @@
   </div>
 
   <div class="panel" style="margin-top: 0.5rem">
+    <h2 style="margin-top: 0">Search Tickers</h2>
+    <div data-controller="ticker-search" class="form">
+      <div class="form__row" style="display: flex; gap: 0.5rem; align-items: flex-end">
+        <div style="flex: 1">
+          <label for="ticker_search_input">Symbol or Name</label>
+          <input id="ticker_search_input" type="text" placeholder="e.g., VOO or Vanguard" class="input" data-ticker-search-target="input" data-action="input->ticker-search#search">
+        </div>
+      </div>
+      <div class="muted" data-ticker-search-target="status" style="margin-top: 0.5rem"></div>
+      <div data-ticker-search-target="results"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 0.5rem">
     <h2 style="margin-top: 0">Import from Ticker</h2>
     <%= form_with url: import_securities_path, method: :post, html: { class: "form form--inline" } do |f| %>
       <div class="form__row" style="display: flex; gap: 0.5rem; align-items: flex-end">
