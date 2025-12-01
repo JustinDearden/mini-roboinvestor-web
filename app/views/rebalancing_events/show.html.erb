@@ -28,6 +28,42 @@
   </table>
 </div>
 
+<% before_allocs = (@event.before_allocations || {}) %>
+<% after_allocs  = (@event.after_allocations || {}) %>
+<% all_symbols = (before_allocs.keys + after_allocs.keys).uniq.sort %>
+<% if all_symbols.any? %>
+  <div class="panel" style="margin-top:12px;">
+    <div class="panel__header">
+      <h2 style="margin:0">Allocation Delta</h2>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Before</th>
+          <th>After</th>
+          <th>Δ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% all_symbols.each do |sym| %>
+          <% b = (before_allocs[sym] || 0).to_f %>
+          <% a = (after_allocs[sym] || 0).to_f %>
+          <% d = (a - b) %>
+          <tr>
+            <td><%= sym %></td>
+            <td><%= number_to_percentage(b * 100, precision: 1) %></td>
+            <td><%= number_to_percentage(a * 100, precision: 1) %></td>
+            <td style="color:<%= d >= 0 ? 'var(--success)' : '#ef4444' %>">
+              <%= d.zero? ? "—" : number_to_percentage(d * 100, precision: 1) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
 <div class="panel" style="margin-top:12px;">
   <h2 style="margin-top:0">Trades</h2>
   <% if @event.trades.any? %>

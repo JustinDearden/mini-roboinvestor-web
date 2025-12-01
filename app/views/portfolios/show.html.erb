@@ -131,11 +131,41 @@
         </div>
       </div>
       <% if @portfolio.portfolio_holdings.any? %>
+        <%# Precompute drift count vs threshold %>
         <% targets_by_security = {} %>
         <% if @portfolio.robo_strategy.present? %>
           <% @portfolio.robo_strategy.robo_allocations.includes(:security).each { |alloc| targets_by_security[alloc.security_id] = alloc.target_weight.to_d } %>
         <% end %>
         <% drift_threshold = @portfolio.robo_strategy&.drift_threshold_pct.to_d || 0.to_d %>
+        <% drifted_count = 0 %>
+        <% @portfolio.portfolio_holdings.includes(:security).each do |holding| %>
+          <% if @portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator" %>
+            <% latest_row = PriceHistory.where(security_id: holding.security_id, portfolio_id: @portfolio.id).order(updated_at: :desc).limit(1).pluck(:close).first %>
+          <% else %>
+            <% latest_row = PriceHistory.where(security_id: holding.security_id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:close).first %>
+          <% end %>
+          <% price = (latest_row || 0).to_d %>
+          <% market_value = holding.quantity.to_d * price %>
+          <% target_weight = targets_by_security[holding.security_id] %>
+          <% actual_weight = portfolio_total.to_d > 0 ? (market_value / portfolio_total.to_d) : 0.to_d %>
+          <% if target_weight.present? && drift_threshold.positive? && (actual_weight - target_weight.to_d).abs > drift_threshold %>
+            <% drifted_count += 1 %>
+          <% end %>
+        <% end %>
+        <% if drifted_count > 0 %>
+          <div class="option" style="margin: 10px 14px 12px 14px;">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Drift detected</div>
+                <div class="option__hint"><%= drifted_count %> ticker<%= 's' if drifted_count != 1 %> beyond threshold (<%= number_to_percentage((@portfolio.robo_strategy&.drift_threshold_pct || 0).to_f * 100, precision: 1) %>).</div>
+              </div>
+              <div class="option__control">
+                <%= link_to "View suggested trades", drift_preview_portfolio_path(@portfolio), data: { turbo_frame: "drift_suggestions" }, class: "btn btn--primary" %>
+              </div>
+            </div>
+          </div>
+          <turbo-frame id="drift_suggestions" style="display:block; margin: 0 14px 10px 14px;"></turbo-frame>
+        <% end %>
         <table class="table">
           <thead>
             <tr>
