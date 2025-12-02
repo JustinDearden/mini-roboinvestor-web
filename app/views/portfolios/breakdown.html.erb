@@ -17,7 +17,15 @@
     <div class="panel" style="margin-top:12px;">
       <div class="panel__header">
         <h2 style="margin:0; font-size:22px;"><%= section_name %></h2>
-        <span class="muted">Target: <%= number_to_percentage(total_section_weight.to_f * 100, precision: 1) %></span>
+        <% sec_ret = section_weighted_return(@portfolio, section_name, days: 90) %>
+        <span class="muted">
+          Target: <%= number_to_percentage(total_section_weight.to_f * 100, precision: 1) %>
+          <% if sec_ret.present? %>
+            • 90‑day: <span style="color:<%= sec_ret >= 0 ? 'var(--success)' : '#ef4444' %>">
+              <%= sec_ret >= 0 ? "+" : "" %><%= number_to_percentage(sec_ret * 100, precision: 1) %>
+            </span>
+          <% end %>
+        </span>
       </div>
       <% allocs.each do |a| %>
         <% pct, latest, prior = percent_change_for_security(a.security_id, days: 90) %>

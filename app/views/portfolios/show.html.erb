@@ -46,6 +46,36 @@
       </div>
     </div>
 
+    <%# Analytics summary %>
+    <% series = portfolio_daily_values(@portfolio, days_back: 365) %>
+    <% metrics = Analytics::PortfolioMetrics.compute_from_series(series) %>
+    <div class="panel" style="margin-top: 12px;">
+      <div class="panel__header">
+        <h2 style="margin:0">Analytics (1Y)</h2>
+        <span class="muted">From <%= series.keys.min || "—" %> to <%= series.keys.max || "—" %></span>
+      </div>
+      <table class="table">
+        <tbody>
+          <tr>
+            <th style="width:220px;">CAGR</th>
+            <td><%= metrics[:cagr] ? number_to_percentage(metrics[:cagr] * 100, precision: 2) : "—" %></td>
+          </tr>
+          <tr>
+            <th>Max Drawdown</th>
+            <td><%= metrics[:max_drawdown] ? number_to_percentage(metrics[:max_drawdown] * 100, precision: 2) : "—" %></td>
+          </tr>
+          <tr>
+            <th>Volatility (annualized)</th>
+            <td><%= metrics[:volatility] ? number_to_percentage(metrics[:volatility] * 100, precision: 2) : "—" %></td>
+          </tr>
+          <tr>
+            <th>Sharpe (rf=0)</th>
+            <td><%= metrics[:sharpe] ? number_with_precision(metrics[:sharpe], precision: 2) : "—" %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="panel" style="margin-top: 12px;">
       <div class="panel__header">
         <h2 style="margin:0">Performance</h2>
