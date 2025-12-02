@@ -52,7 +52,7 @@ export default class extends Controller {
               <div class="muted">${escapeHtml(r.name || "")}</div>
               ${subtitle ? `<div class="muted" style="font-size: 12px">${escapeHtml(subtitle)}</div>` : ""}
             </div>
-            <form method="post" action="/securities/import">
+            <form method="post" action="/securities/import" data-action="submit->ticker-search#importing">
               <input type="hidden" name="authenticity_token" value="${csrf}">
               <input type="hidden" name="symbol" value="${escapeAttr(r.symbol)}">
               <button type="submit" class="btn btn--primary">Import</button>
@@ -62,6 +62,15 @@ export default class extends Controller {
       `
         })
         this.resultsTarget.innerHTML = items.join("")
+    }
+
+    importing(event) {
+        const form = event.target
+        const btn = form.querySelector("button[type='submit']")
+        if (btn) {
+            btn.disabled = true
+            btn.innerHTML = `<span class="spinner"></span>Importing…`
+        }
     }
 }
 
@@ -77,5 +86,3 @@ function escapeHtml(str) {
 function escapeAttr(str) {
     return escapeHtml(str).replaceAll('"', "&quot;")
 }
-
-

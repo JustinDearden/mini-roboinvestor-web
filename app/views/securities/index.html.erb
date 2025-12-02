@@ -28,6 +28,12 @@
           <label for="import_symbol">Symbol</label>
           <%= text_field_tag :symbol, params[:symbol], id: "import_symbol", placeholder: "e.g., VOO", class: "input" %>
         </div>
+        <div>
+          <label for="import_mode">Mode</label>
+          <%= select_tag :mode,
+                options_for_select([["Latest quote","quote"],["Daily (compact)","daily_compact"],["Daily (full)","daily_full"],["Intraday 5min (aggregate)","intraday_5min"]], params[:mode]),
+                id: "import_mode", class: "form__select" %>
+        </div>
         <div class="form__actions">
           <%= submit_tag "Import", class: "btn btn--primary" %>
         </div>

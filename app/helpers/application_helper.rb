@@ -23,4 +23,8 @@ module ApplicationHelper
                   .order(price_date: :desc).limit(1).pluck(:close).first&.to_d
     end
   end
+
+  def alpha_vantage_missing?
+    ENV["ALPHA_VANTAGE_API_KEY"].to_s.strip == ""
+  end
 end

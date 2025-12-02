@@ -163,7 +163,7 @@
                 <div class="option__hint"><%= drifted_count %> ticker<%= 's' if drifted_count != 1 %> beyond threshold (<%= number_to_percentage((@portfolio.robo_strategy&.drift_threshold_pct || 0).to_f * 100, precision: 1) %>).</div>
               </div>
               <div class="option__control">
-                <%= link_to "View suggested trades", drift_preview_portfolio_path(@portfolio), data: { turbo_frame: "drift_suggestions" }, class: "btn btn--primary" %>
+                <%= link_to "View suggested trades", drift_preview_portfolio_path(@portfolio), data: { turbo_frame: "drift_suggestions", controller: "frame-loader", frame_loader_frame_id_value: "drift_suggestions", frame_loader_text_value: "Loading suggestions…" }, class: "btn btn--primary", "data-action": "click->frame-loader#load" %>
               </div>
             </div>
           </div>

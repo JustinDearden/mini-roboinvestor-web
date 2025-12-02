@@ -4,7 +4,7 @@ require "time"
 
 module Securities
   class ImportFromSymbol
-    Result = Struct.new(:security, :created_security, :price_points_imported, keyword_init: true)
+    Result = Struct.new(:security, :created_security, :price_points_imported, :updated_date, keyword_init: true)
 
     def initialize(client: MarketData::AlphaVantageClient.new)
       @client = client
@@ -40,6 +40,7 @@ module Securities
       end
 
       imported = 0
+      last_updated_date = nil
       case mode
       when "quote"
         quote = @client.global_quote(symbol_up)
@@ -47,17 +48,23 @@ module Securities
         # Some responses return {} when throttled or symbol invalid
         if data.present?
           price_date = Date.parse(data["07. latest trading day"]) rescue Date.current
-          ph = security.price_histories.find_or_initialize_by(price_date: price_date)
-          ph.open = decimal_or_nil(data["02. open"])
-          ph.high = decimal_or_nil(data["03. high"])
-          ph.low = decimal_or_nil(data["04. low"])
-          ph.close = decimal_or_nil(data["05. price"])
-          ph.adjusted_close = nil
-          ph.volume = data["06. volume"]&.to_i
-          if ph.changed?
+          # If we've already imported a quote snapshot for this date, skip to avoid duplicates
+          already_imported_today = security.price_histories.where(price_date: price_date)
+                                       .where("source LIKE ?", "alpha_vantage_quote:%")
+                                       .exists?
+          unless already_imported_today
+            snapshot_source = "alpha_vantage_quote:#{Time.current.utc.strftime("%Y%m%d%H%M%S")}"
+            ph = security.price_histories.find_or_initialize_by(price_date: price_date, source: snapshot_source)
+            ph.open = decimal_or_nil(data["02. open"])
+            ph.high = decimal_or_nil(data["03. high"])
+            ph.low = decimal_or_nil(data["04. low"])
+            ph.close = decimal_or_nil(data["05. price"])
+            ph.adjusted_close = nil
+            ph.volume = data["06. volume"]&.to_i
             ph.save!
             imported += 1
           end
+          last_updated_date = price_date
         end
       when "daily_compact", "daily_full"
         output = mode == "daily_full" ? "full" : "compact"
@@ -82,6 +89,7 @@ module Securities
             imported += 1
           end
         end
+        last_updated_date = ts.keys.map { |d| Date.parse(d) rescue nil }.compact.max
       when "intraday_5min"
         # Aggregate available 5-minute bars into per-day OHLC rows and store into daily table
         series = @client.intraday(symbol_up, interval: "5min", outputsize: "compact")
@@ -138,11 +146,12 @@ module Securities
             imported += 1
           end
         end
+        last_updated_date = by_date_sorted.keys.sort.last
       else
         raise ArgumentError, "Unsupported import mode: #{mode}"
       end
 
-      Result.new(security: security, created_security: created_security, price_points_imported: imported)
+      Result.new(security: security, created_security: created_security, price_points_imported: imported, updated_date: last_updated_date)
     end
 
     private
