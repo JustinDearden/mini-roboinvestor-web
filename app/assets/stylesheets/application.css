@@ -262,10 +262,16 @@ body {
   max-width: 560px; /* keeps numeric cols aligned on wide screens */
 }
 @media (max-width: 900px) {
-  .table--breakdown .name-col { width: 46%; max-width: 360px; }
+  .table--breakdown .name-col {
+    width: 46%;
+    max-width: 360px;
+  }
 }
 @media (max-width: 700px) {
-  .table--breakdown .name-col { width: 52%; max-width: 240px; }
+  .table--breakdown .name-col {
+    width: 52%;
+    max-width: 240px;
+  }
 }
 .muted {
   color: var(--muted);
@@ -545,19 +551,21 @@ body {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255,255,255,0.25);
-  border-top-color: rgba(255,255,255,0.9);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   vertical-align: -2px;
   margin-right: 6px;
 }
 [data-theme='light'] .spinner {
-  border: 2px solid rgba(0,0,0,0.12);
-  border-top-color: rgba(0,0,0,0.65);
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-top-color: rgba(0, 0, 0, 0.65);
 }
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Light mode: improve table action button hovers and add a danger style */

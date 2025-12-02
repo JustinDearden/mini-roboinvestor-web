@@ -45,9 +45,9 @@ strategy = RoboStrategy.find_or_create_by!(name: "Demo Growth") do |rs|
 end
 
 allocs = [
-  [voo, BigDecimal("0.50"), "US Equities"],
-  [vti, BigDecimal("0.20"), "All Stock Market"],
-  [qqqm, BigDecimal("0.30"), "US Tech"]
+  [ voo, BigDecimal("0.50"), "US Equities" ],
+  [ vti, BigDecimal("0.20"), "All Stock Market" ],
+  [ qqqm, BigDecimal("0.30"), "US Tech" ]
 ]
 
 allocs.each do |sec, weight, section|

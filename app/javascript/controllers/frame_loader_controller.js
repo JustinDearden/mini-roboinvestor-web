@@ -13,5 +13,3 @@ export default class extends Controller {
     frame.innerHTML = `<div class="panel"><div class="muted"><span class="spinner"></span>${label}</div></div>`
   }
 }
-
-

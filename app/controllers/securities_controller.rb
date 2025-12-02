@@ -61,7 +61,7 @@ class SecuritiesController < ApplicationController
 
   def import
     symbol = params[:symbol].to_s.strip
-    mode = "quote"
+    mode = params[:mode].presence || "quote"
     if symbol.blank?
       redirect_back fallback_location: securities_path, alert: "Please provide a symbol to import."
       return
@@ -75,7 +75,9 @@ class SecuritiesController < ApplicationController
     else
       "#{points} price #{points == 1 ? "point" : "points"} imported."
     end
-    message = "#{added_or_updated} #{result.security.symbol} — #{result.security.name}. #{price_phrase}"
+    date_str = result.updated_date ? result.updated_date.to_s : nil
+    date_phrase = date_str ? " Date: #{date_str}." : ""
+    message = "#{added_or_updated} #{result.security.symbol} — #{result.security.name}. #{price_phrase}#{date_phrase}"
     redirect_to result.security, notice: message
   rescue => e
     # Try to return user to where they came from, or to the security page if it exists
