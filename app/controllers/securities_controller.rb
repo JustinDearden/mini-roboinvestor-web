@@ -87,6 +87,23 @@ class SecuritiesController < ApplicationController
     redirect_to target, alert: e.message
   end
 
+  def price
+    symbol = params[:symbol].to_s.strip.upcase
+    sec = Security.find_by(symbol: symbol)
+    if sec.nil?
+      render json: { error: "Symbol not found" }, status: :not_found
+      return
+    end
+    row = PriceHistory.where(security_id: sec.id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:price_date, :close).first
+    if row.nil?
+      render json: { symbol: sec.symbol, price: nil, date: nil }
+      return
+    end
+    render json: { symbol: sec.symbol, price: row.last.to_f, date: row.first }
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   private
 
   def set_security

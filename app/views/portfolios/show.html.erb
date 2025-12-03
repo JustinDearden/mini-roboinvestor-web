@@ -269,6 +269,35 @@
       <% end %>
     </div>
 
+    <% if @portfolio.robo_strategy.blank? %>
+      <div class="panel" style="margin-top:12px;">
+        <div class="panel__header">
+          <h2 style="margin:0">Add Holding (Self‑Directed)</h2>
+        </div>
+        <%= form_with url: portfolio_portfolio_holdings_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { controller: "holding-form", "holding-form-available-cash-value": (@portfolio.portfolio_contributions.sum(:amount).to_d - @portfolio.trades.sum(Arel.sql("CASE WHEN trade_type = 'buy' THEN quantity*price ELSE -quantity*price END")).to_d), "holding-form-currency-value": @portfolio.base_currency } do %>
+          <div class="form__row">
+            <%= label_tag :symbol, "Ticker", class: "form__label" %>
+            <%= text_field_tag :symbol, nil, placeholder: "e.g., VTI", class: "form__input", "data-holding-form-target": "symbol", "data-action": "input->holding-form#onSymbolInput" %>
+          </div>
+          <div class="form__row">
+            <%= label_tag :quantity, "Shares to Buy", class: "form__label" %>
+            <%= text_field_tag :quantity, nil, placeholder: "0.0000", class: "form__input input--numeric", "data-holding-form-target": "qty", "data-action": "input->holding-form#onQtyInput" %>
+          </div>
+          <div class="form__row">
+            <div class="muted">Price per share: <span data-holding-form-target="price">—</span></div>
+            <div class="muted">Estimated total: <span data-holding-form-target="total">—</span></div>
+            <div class="muted">Available cash: <span data-holding-form-target="cash">—</span></div>
+            <div class="muted" data-holding-form-target="delta"></div>
+            <div class="muted" data-holding-form-target="hint"></div>
+          </div>
+          <div class="form__actions">
+            <%= submit_tag "Buy Shares", class: "btn btn--primary", "data-holding-form-target": "submit", disabled: true %>
+          </div>
+          <p class="muted" style="margin-top:4px;">Checks available cash and buys the specified shares at the latest price. If the ticker hasn’t been imported yet, import it from the Securities page first.</p>
+        <% end %>
+      </div>
+    <% end %>
+
     <!-- Simulation Controls (under Holdings) -->
     <% if (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") || params[:show_sim].to_s == "1" %>
       <div id="simulation" class="panel md:col-span-2" style="margin-top: 12px;">
