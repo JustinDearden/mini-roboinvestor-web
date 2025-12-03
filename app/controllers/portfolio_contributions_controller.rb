@@ -20,19 +20,8 @@ class PortfolioContributionsController < ApplicationController
     if contribution.save
       # Auto‑rebalance only when enabled and this was a deposit
       if direction == :deposit && portfolio.respond_to?(:auto_rebalance_on_deposit) && portfolio.auto_rebalance_on_deposit
-        begin
-          service = Portfolios::RebalanceNow.new(portfolio)
-          result = service.call(
-            triggered_by: :deposit,
-            executed_at: Time.current,
-            preview: false
-          )
-          ts = result[:executed_at].respond_to?(:strftime) ? result[:executed_at].strftime("%Y-%m-%d %H:%M") : result[:executed_at].to_s
-          redirect_to portfolio, notice: "Deposit recorded. Rebalance created: #{result[:trades_created]} trades at #{ts}."
-        rescue => e
-          # Contribution stands even if rebalance fails (no strategy, no prices, etc.)
-          redirect_to portfolio, notice: "Deposit recorded. No auto‑rebalance: #{e.message}"
-        end
+        Portfolios::RebalanceJob.perform_later(portfolio.id, triggered_by: "deposit")
+        redirect_to portfolio, notice: "Deposit recorded. Rebalance enqueued."
       else
         redirect_to portfolio, notice: "#{direction == :deposit ? "Deposit" : "Withdrawal"} recorded."
       end
