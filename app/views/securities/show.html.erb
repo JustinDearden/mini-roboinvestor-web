@@ -62,18 +62,6 @@
       <h2 style="margin: 0">Price History</h2>
       <div class="muted">Records: <%= real_prices.count %></div>
     </div>
-    <div class="form__actions" style="margin-bottom:8px; display:flex; gap:8px;">
-      <%= form_with url: import_securities_path, method: :post, style: "display:inline-block" do %>
-        <%= hidden_field_tag :symbol, @security.symbol %>
-        <%= hidden_field_tag :mode, "daily_compact" %>
-        <%= submit_tag "Backfill daily (compact)", class: "btn" %>
-      <% end %>
-      <%= form_with url: import_securities_path, method: :post, style: "display:inline-block" do %>
-        <%= hidden_field_tag :symbol, @security.symbol %>
-        <%= hidden_field_tag :mode, "daily_full" %>
-        <%= submit_tag "Backfill daily (full)", class: "btn btn--ghost" %>
-      <% end %>
-    </div>
     <% if real_prices.exists? %>
       <% rows = real_prices.order(price_date: :desc).limit(10) %>
       <table class="table">

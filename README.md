@@ -55,17 +55,91 @@ Environment variables:
 ## Common flows
 
 - Import tickers
-  - Go to Securities → “Import from Ticker” (choose mode)
-  - “Backfill daily (compact)” for ~100 days; “Refresh quote” updates the latest day
+  - Go to Securities → “Import from Ticker”
+  - “Refresh quote” updates the latest trading day (free API keys do not support historical backfill)
 - Create/modify a strategy
   - Add tickers with target weights and optional section names
 - Create a portfolio
   - Attach the strategy, add contributions, preview/execute rebalances
   - Toggle “Auto‑invest on deposit” to rebalance automatically on deposits
-- Benchmarks
-  - On the portfolio Performance chart, toggle SPY/QQQ/BND (ensure those securities are imported/backfilled)
 - Breakdown view
   - “Holdings Breakdown” shows per‑section tables and a 90‑day section return
+
+## Portfolio page actions (what the buttons do)
+
+- Start Simulation
+
+  - Switches the portfolio to use a simulator price feed and imports synthetic “today” prices for all strategy tickers (configurable in the Simulation panel).
+  - Useful when you don’t have an API key or want a quick demo; you can switch back to real prices by importing quotes normally.
+
+- Invest / Rebalance
+
+  - Opens a preview of proposed trades to move the portfolio toward strategy target weights using the latest prices.
+  - From the preview you can “Confirm and Execute” to create a `RebalancingEvent` and `Trade` records, updating holdings.
+  - Requires a strategy; uses current available cash (contributions minus net spend) to invest.
+
+- Holdings Breakdown
+
+  - Navigates to a dedicated breakdown page grouped by strategy sections.
+  - Shows each ticker’s latest price, shares, market value, net return, and 90‑day change; section headers display target weight and a 90‑day section return.
+
+- Rebalancing History
+
+  - Lists all past rebalancing events for this portfolio with timestamp, trigger (manual/deposit/underperformance), before/after values, and trades.
+  - From an event, you can re‑run a preview with current prices.
+
+- Auto‑invest on deposit (toggle)
+  - When enabled, any Deposit enqueues a background `Portfolios::RebalanceJob` to invest funds automatically.
+  - Requires a Solid Queue worker running (see Auto‑invest section below).
+
+## Step‑by‑step flows
+
+### Create a Robo Strategy
+
+1. Go to Robo Strategies → New.
+2. Fill in name/description and (optionally) drift threshold (e.g., 0.05 for 5%).
+3. In Allocations:
+   - Add rows, select a Security (import tickers first if needed).
+   - Set Target Weight values that sum to 1.0 (100%).
+   - Optionally add a Section label (e.g., “US Equities”, “Bonds”).
+4. Save.
+
+### Create a managed portfolio (strategy‑attached)
+
+1. Portfolios → New → choose your Robo Strategy; save.
+2. Add a deposit via “Add Contribution”.
+3. Click “Invest / Rebalance” to preview and execute trades.
+4. Toggle “Auto‑invest on deposit” ON to enqueue rebalances automatically on deposits (requires worker).
+
+### Create a self‑directed portfolio (no strategy)
+
+1. Portfolios → New → leave Robo Strategy blank; save.
+2. Add holdings via Rails console (UI coming soon):
+   ```ruby
+   rails c
+   p = Portfolio.find_by(name: "My Portfolio")
+   s = Security.find_by(symbol: "VTI") # import first if needed
+   h = p.portfolio_holdings.find_or_initialize_by(security: s)
+   h.quantity = 5.0; h.average_cost = 330; h.save!
+   ```
+3. View performance and contributions on the portfolio page (no automated rebalancing without a strategy).
+
+### Add new securities
+
+1. Securities → “Import from Ticker”.
+2. Submit; open the ticker page to see history (latest trading day).
+
+### Add securities to a Robo Strategy
+
+1. Open the strategy → Edit.
+2. In Allocations, click “Add Row”.
+3. Pick the Security, set Target Weight and optional Section.
+4. Ensure total weights ≈ 1.0; save.
+
+### Update daily prices of securities
+
+- On a Security page, “Refresh quote” updates the latest trading day (adds/updates one row per day).
+- Note: Free Alpha Vantage keys are rate‑limited and do not support historical backfill; use seeds or simulated prices for demos.
 
 ## Data model highlights
 
@@ -90,10 +164,74 @@ bin/rails test
 
 System tests use Capybara; you can run them headless or via Selenium.
 
+## Auto‑invest (background job)
+
+When the portfolio toggle “Auto‑invest on deposit” is ON, deposits enqueue a background job that executes a rebalance:
+
+- Job: `Portfolios::RebalanceJob` (uses Solid Queue / Active Job)
+- Trigger: Creating a Contribution with direction “Deposit” while the toggle is ON
+- Effect: Runs the same logic as “Invest / Rebalance” but in the background
+
+Run the worker (choose one):
+
+```bash
+# Start a supervisor (background)
+bin/rails solid_queue:start
+# View logs as it runs:
+tail -f log/development.log
+
+# OR start a single worker in the foreground (shows logs inline)
+bin/rails runner 'SolidQueue::Worker.new.start'
+```
+
+Quick test:
+
+1. Ensure toggle “Auto‑invest on deposit” is ON on your portfolio page.
+2. Add a deposit.
+3. Watch the worker logs; you should see `Portfolios::RebalanceJob` perform and holdings update.
+
+Manual enqueue (from console):
+
+```ruby
+rails c
+Portfolios::RebalanceJob.perform_later(Portfolio.first.id, triggered_by: "deposit")
+```
+
+### Performance‑based daily rebalance (optional)
+
+You can also rebalance portfolios automatically when a holding significantly underperforms the overall portfolio over a window:
+
+- Job: `Portfolios::PerformanceRebalanceJob`
+- Default heuristic:
+  - Window: last 90 days
+  - Compute per‑holding returns and a target‑weighted portfolio return
+  - If the worst holding is >10% below the weighted portfolio return, trigger a rebalance (`triggered_by: :underperformance`)
+
+Run ad‑hoc:
+
+```bash
+bin/rails runner 'Portfolios::PerformanceRebalanceJob.perform_now'
+```
+
+Schedule (Solid Queue Recurring example):
+
+```yaml
+# config/recurring.yml
+performance_rebalance_daily:
+  class: Portfolios::PerformanceRebalanceJob
+  schedule: 'every day at 6:00am'
+```
+
+Then start the scheduler:
+
+```bash
+bin/rails recurring:start
+```
+
 ## Troubleshooting
 
 - “Only a few rows in Price History”
-  - “Refresh quote” updates the latest trading day only. Use a daily backfill once to load history.
+  - “Refresh quote” updates the latest trading day only. Use seeds or simulated prices to demo longer history with a free API key.
 - Alpha Vantage rate limits
   - You might see a friendly notice or limited results. Try again later or add a premium key.
 - Simulated portfolios show “—” in analytics
