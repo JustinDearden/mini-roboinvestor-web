@@ -51,6 +51,16 @@ Environment variables:
 
 - `ALPHA_VANTAGE_API_KEY` (optional): enables live ticker search and import.
   - Without a key, the app shows a friendly banner and still works with seeds.
+  - Set it in your shell:
+    ```bash
+    export ALPHA_VANTAGE_API_KEY=your_key_here
+    bin/dev
+    ```
+  - Or create a `.env` file (used by tools like direnv/foreman/Docker Compose):
+    ```dotenv
+    ALPHA_VANTAGE_API_KEY=your_key_here
+    ```
+    Note: Rails doesn’t load `.env` by default. Use a loader (direnv/foreman) or export the variable in your shell. If you prefer automatic loading inside Rails, add `dotenv-rails` to the Gemfile (not included by default).
 
 ## Common flows
 
