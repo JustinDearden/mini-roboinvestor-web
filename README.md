@@ -114,14 +114,15 @@ Environment variables:
 ### Create a self‑directed portfolio (no strategy)
 
 1. Portfolios → New → leave Robo Strategy blank; save.
-2. Add holdings via Rails console (UI coming soon):
-   ```ruby
-   rails c
-   p = Portfolio.find_by(name: "My Portfolio")
-   s = Security.find_by(symbol: "VTI") # import first if needed
-   h = p.portfolio_holdings.find_or_initialize_by(security: s)
-   h.quantity = 5.0; h.average_cost = 330; h.save!
-   ```
+2. Use the “Add Holding (Self‑Directed)” panel on the portfolio page:
+   - Import the ticker first from Securities → Import (then refresh quote).
+   - Enter the ticker and the shares to buy.
+   - The form shows:
+     - Price per share (latest close)
+     - Estimated total for your entered shares
+     - Available cash in the account
+     - A remaining/need line (turns red if the purchase exceeds available cash)
+   - The Buy button is disabled until the purchase is affordable; submitting creates a Trade and updates holdings.
 3. View performance and contributions on the portfolio page (no automated rebalancing without a strategy).
 
 ### Add new securities

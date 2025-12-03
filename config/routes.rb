@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     collection do
       get :search
       post :import
+      get :price
     end
   end
   resources :portfolios do
@@ -31,6 +32,7 @@ Rails.application.routes.draw do
       end
     end
     resources :portfolio_contributions, only: [ :create, :destroy ]
+    resources :portfolio_holdings, only: [ :create, :destroy ]
   end
   resources :robo_strategies do
     resources :robo_allocations, only: [ :create, :destroy ]
