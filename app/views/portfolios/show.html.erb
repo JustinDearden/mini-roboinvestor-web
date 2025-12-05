@@ -293,7 +293,33 @@
           <div class="form__actions">
             <%= submit_tag "Buy Shares", class: "btn btn--primary", "data-holding-form-target": "submit", disabled: true %>
           </div>
-          <p class="muted" style="margin-top:4px;">Checks available cash and buys the specified shares at the latest price. If the ticker hasn’t been imported yet, import it from the Securities page first.</p>
+          <p class="muted" style="margin-top:4px;">If the ticker hasn’t been imported yet, import it from the Securities page first.</p>
+        <% end %>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <div class="panel__header">
+          <h2 style="margin:0">Sell Holding (Self‑Directed)</h2>
+        </div>
+        <%= form_with url: sell_portfolio_portfolio_holdings_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { controller: "holding-sell-form", "holding-sell-form-portfolio-id-value": @portfolio.id, "holding-sell-form-currency-value": @portfolio.base_currency } do %>
+          <div class="form__row">
+            <%= label_tag :symbol, "Ticker", class: "form__label" %>
+            <%= text_field_tag :symbol, nil, placeholder: "e.g., VTI", class: "form__input", "data-holding-sell-form-target": "symbol", "data-action": "input->holding-sell-form#onSymbolInput" %>
+          </div>
+          <div class="form__row">
+            <%= label_tag :quantity, "Shares to Sell", class: "form__label" %>
+            <%= text_field_tag :quantity, nil, placeholder: "0.0000", class: "form__input input--numeric", "data-holding-sell-form-target": "qty", "data-action": "input->holding-sell-form#onQtyInput" %>
+          </div>
+          <div class="form__row">
+            <div class="muted">Price per share: <span data-holding-sell-form-target="price">—</span></div>
+            <div class="muted">Estimated proceeds: <span data-holding-sell-form-target="total">—</span></div>
+            <div class="muted">Available shares: <span data-holding-sell-form-target="available">—</span></div>
+            <div class="muted" data-holding-sell-form-target="delta"></div>
+            <div class="muted" data-holding-sell-form-target="hint"></div>
+          </div>
+          <div class="form__actions">
+            <%= submit_tag "Sell Shares", class: "btn btn--primary", "data-holding-sell-form-target": "submit", disabled: true %>
+          </div>
+          <p class="muted" style="margin-top:4px;">Enter a ticker you hold and the number of shares to sell. The order uses the latest price.</p>
         <% end %>
       </div>
     <% end %>
@@ -304,15 +330,53 @@
         <div class="panel__header">
           <h2 style="margin:0">Simulation</h2>
         </div>
-        <p class="muted" style="margin-top:0; font-size:13px;">Start/refresh simulated closing prices for this portfolio.</p>
+        <p class="muted" style="margin-top:0; font-size:13px;">Start/refresh simulated prices for this portfolio.</p>
         <%= form_with url: simulate_prices_portfolio_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { turbo_confirm: "Run simulation with these parameters?" } do %>
+          <!-- Mode -->
+          <div class="option">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Mode</div>
+                <div class="option__hint">Close writes a single daily close; Series requests an intraday time series and uses the last bar.</div>
+              </div>
+              <div class="option__control" style="display:flex; gap:16px;">
+                <label>
+                  <%= radio_button_tag :mode, "close", true %> Close
+                </label>
+                <label>
+                  <%= radio_button_tag :mode, "series", false %> Series
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intraday settings (Series mode) -->
+          <div class="option option--input">
+            <div class="option__row">
+              <div>
+                <div class="option__title">Series Settings</div>
+                <div class="option__hint">Only applied when Mode = Series.</div>
+              </div>
+              <div class="option__control" style="display:flex; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <label class="form__label" style="display:block; margin-bottom:4px;">Interval (sec)</label>
+                  <%= number_field_tag :interval_seconds, 60, class: "form__input input--numeric", min: 5, step: 1 %>
+                </div>
+                <div>
+                  <label class="form__label" style="display:block; margin-bottom:4px;">Duration (min)</label>
+                  <%= number_field_tag :duration_minutes, 390, class: "form__input input--numeric", min: 1, step: 1 %>
+                </div>
+              </div>
+            </div>
+          </div>
           <!-- Per-ticker profiles -->
           <div class="panel" style="margin-top:12px;">
             <div class="panel__header">
               <h3 style="margin:0">Per‑ticker Profiles</h3>
               <span class="muted">Override the default behavior for each symbol.</span>
             </div>
-            <% if @portfolio.robo_strategy.present? %>
+            <% sources = @portfolio.robo_strategy.present? ? @portfolio.robo_strategy.robo_allocations.includes(:security).map(&:security) : @portfolio.portfolio_holdings.includes(:security).map(&:security) %>
+            <% if sources.any? %>
               <table class="table">
                 <thead>
                   <tr>
@@ -321,11 +385,11 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <% @portfolio.robo_strategy.robo_allocations.includes(:security).each do |alloc| %>
+                  <% sources.each do |sec| %>
                     <tr>
-                      <td><%= alloc.security.symbol %></td>
+                      <td><%= sec.symbol %></td>
                       <td>
-                        <%= select_tag "symbols[#{alloc.security.symbol}][profile]",
+                        <%= select_tag "symbols[#{sec.symbol}][profile]",
                               options_for_select([["Calm", "CALM"], ["Balanced", "BALANCED"], ["Chaos", "CHAOS"]], "BALANCED"),
                               class: "form__select" %>
                       </td>
@@ -334,18 +398,101 @@
                 </tbody>
               </table>
             <% else %>
-              <p class="muted">No strategy configured; add a strategy to select per‑ticker settings.</p>
+              <p class="muted">Add strategy tickers or holdings to select per‑ticker settings.</p>
             <% end %>
           </div>
 
           <div class="form__actions">
-            <%= hidden_field_tag :result_type, "close" %>
             <%= submit_tag "Start Simulation", class: "btn btn--primary" %>
           </div>
         <% end %>
       </div>
     <% end %>
 
+    <!-- Simulated Backfill (independent) -->
+    <div class="panel md:col-span-2" style="margin-top: 12px;">
+      <div class="panel__header">
+        <h2 style="margin:0">Simulated Backfill</h2>
+      </div>
+      <p class="muted" style="margin-top:0; font-size:13px;">Backfill simulated data over multiple days. Works with strategy tickers (managed) or current holdings (self‑directed).</p>
+      <%= form_with url: backfill_simulated_portfolio_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { turbo_confirm: "Run backfill with these parameters?" } do %>
+        <div class="option">
+          <div class="option__row">
+            <div>
+              <div class="option__title">Mode</div>
+              <div class="option__hint">Series stores intraday bars with timestamps; Close stores end‑of‑day values per date.</div>
+            </div>
+            <div class="option__control" style="display:flex; gap:16px;">
+              <label><%= radio_button_tag :mode, "SERIES", true %> Series</label>
+              <label><%= radio_button_tag :mode, "CLOSE", false %> Close</label>
+            </div>
+          </div>
+        </div>
+        <div class="option option--input">
+          <div class="option__row">
+            <div>
+              <div class="option__title">Days</div>
+              <div class="option__hint">How many days to backfill.</div>
+            </div>
+            <div class="option__control">
+              <%= number_field_tag :days, 3, class: "form__input input--numeric", min: 1, step: 1 %>
+            </div>
+          </div>
+        </div>
+        <div class="option option--input">
+          <div class="option__row">
+            <div>
+              <div class="option__title">Series Settings</div>
+              <div class="option__hint">Only applied when Mode = Series.</div>
+            </div>
+            <div class="option__control" style="display:flex; gap:12px; flex-wrap:wrap;">
+              <div>
+                <label class="form__label" style="display:block; margin-bottom:4px;">Interval (sec)</label>
+                <%= number_field_tag :interval_seconds, 60, class: "form__input input--numeric", min: 5, step: 1 %>
+              </div>
+              <div>
+                <label class="form__label" style="display:block; margin-bottom:4px;">Duration (min)</label>
+                <%= number_field_tag :duration_minutes, 390, class: "form__input input--numeric", min: 1, step: 1 %>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:12px;">
+          <div class="panel__header">
+            <h3 style="margin:0">Per‑ticker Profiles</h3>
+            <span class="muted">Override the default behavior for each symbol.</span>
+          </div>
+          <% sources = @portfolio.robo_strategy.present? ? @portfolio.robo_strategy.robo_allocations.includes(:security).map(&:security) : @portfolio.portfolio_holdings.includes(:security).map(&:security) %>
+          <% if sources.any? %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th style="width:220px;">Profile</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% sources.each do |sec| %>
+                  <tr>
+                    <td><%= sec.symbol %></td>
+                    <td>
+                      <%= select_tag "symbols[#{sec.symbol}][profile]",
+                            options_for_select([["Calm", "CALM"], ["Balanced", "BALANCED"], ["Chaos", "CHAOS"]], "BALANCED"),
+                            class: "form__select" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% else %>
+            <p class="muted">Add strategy tickers or holdings to select per‑ticker settings.</p>
+          <% end %>
+        </div>
+        <div class="form__actions">
+          <%= submit_tag "Run Backfill", class: "btn btn--primary" %>
+        </div>
+      <% end %>
+    </div>
     <!-- Add Contribution card (stacked single-column form) -->
     <div class="panel panel--fixed md:col-start-1">
       <h2 style="margin-top:0">Add Contribution</h2>

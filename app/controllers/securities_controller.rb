@@ -96,10 +96,17 @@ class SecuritiesController < ApplicationController
     end
     row = PriceHistory.where(security_id: sec.id, portfolio_id: nil).order(price_date: :desc).limit(1).pluck(:price_date, :close).first
     if row.nil?
-      render json: { symbol: sec.symbol, price: nil, date: nil }
+      render json: { symbol: sec.symbol, price: nil, date: nil, holdingQty: nil }
       return
     end
-    render json: { symbol: sec.symbol, price: row.last.to_f, date: row.first }
+    holding_qty = nil
+    if params[:portfolio_id].present?
+      p = Portfolio.find_by(id: params[:portfolio_id])
+      if p
+        holding_qty = p.portfolio_holdings.find_by(security_id: sec.id)&.quantity&.to_f
+      end
+    end
+    render json: { symbol: sec.symbol, price: row.last.to_f, date: row.first, holdingQty: holding_qty }
   rescue => e
     render json: { error: e.message }, status: :unprocessable_entity
   end

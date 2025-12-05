@@ -95,6 +95,42 @@
       <p class="muted">No price history yet.</p>
     <% end %>
   </div>
+
+  <% sim_prices = @security.price_histories.where("source LIKE ?", "simulator%") %>
+  <div class="panel">
+    <div class="panel__header">
+      <h2 style="margin: 0">Simulated Price History</h2>
+      <div class="muted">Records: <%= sim_prices.count %></div>
+    </div>
+    <% if sim_prices.exists? %>
+      <% rows = sim_prices.order(updated_at: :desc).limit(30).includes(:portfolio) %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Close</th>
+            <th>Portfolio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |ph| %>
+            <tr>
+              <% ts = ph.source.to_s.start_with?("simulator:") ? ph.source.to_s.sub("simulator:", "") : nil %>
+              <% time_display = ts ? (Time.parse(ts) rescue nil) : nil %>
+              <td><%= ph.price_date %></td>
+              <td><%= time_display ? time_display.strftime("%H:%M:%S") : "-" %></td>
+              <td><%= ph.close.present? ? number_with_precision(ph.close, precision: 2) : "-" %></td>
+              <td class="muted"><%= ph.portfolio&.name || "-" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <div class="muted" style="margin-top: 8px">Showing latest 30 entries across all simulated portfolios. Times are based on simulator timestamps.</div>
+    <% else %>
+      <p class="muted">No simulated prices yet.</p>
+    <% end %>
+  </div>
 </div>
 
 

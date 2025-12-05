@@ -24,6 +24,7 @@ Rails.application.routes.draw do
       get :breakdown
       post :rebalance
       post :simulate_prices
+      post :backfill_simulated
       get :performance
     end
     resources :rebalancing_events, only: [ :index, :show ] do
@@ -32,7 +33,11 @@ Rails.application.routes.draw do
       end
     end
     resources :portfolio_contributions, only: [ :create, :destroy ]
-    resources :portfolio_holdings, only: [ :create, :destroy ]
+    resources :portfolio_holdings, only: [ :create, :destroy ] do
+      collection do
+        post :sell
+      end
+    end
   end
   resources :robo_strategies do
     resources :robo_allocations, only: [ :create, :destroy ]
