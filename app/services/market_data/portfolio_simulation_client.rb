@@ -9,7 +9,7 @@ module MarketData
     end
 
     def simulate(portfolio_id:, symbols:, seed: nil, result_type: "close")
-      uri = URI.parse(File.join(@base_url, "/portfolio-simulations"))
+      uri = URI.parse(File.join(@base_url, "/api/v1/quotes/close"))
       payload = {
         portfolioId: portfolio_id,
         symbols: symbols,
