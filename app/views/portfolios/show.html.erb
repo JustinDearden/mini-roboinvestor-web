@@ -304,57 +304,8 @@
         <div class="panel__header">
           <h2 style="margin:0">Simulation</h2>
         </div>
-        <p class="muted" style="margin-top:0; font-size:13px;">Configure parameters and start/refresh simulated prices for this portfolio.</p>
+        <p class="muted" style="margin-top:0; font-size:13px;">Start/refresh simulated closing prices for this portfolio.</p>
         <%= form_with url: simulate_prices_portfolio_path(@portfolio), method: :post, html: { class: "form form--compact" }, data: { turbo_confirm: "Run simulation with these parameters?" } do %>
-          <!-- Mode -->
-          <div class="option">
-            <div class="option__row">
-              <div>
-                <div class="option__title">Mode</div>
-                <div class="option__hint">Daily uses a single close price; Intraday generates interval data.</div>
-              </div>
-              <div class="option__control" style="display:flex; gap:16px;">
-                <label>
-                  <%= radio_button_tag :mode, "daily", true %> Daily close
-                </label>
-                <label>
-                  <%= radio_button_tag :mode, "intraday", false %> Intraday
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="option option--input">
-            <div class="option__row">
-              <div>
-                <div class="option__title">Seed (optional)</div>
-                <div class="option__hint">Fix randomness for reproducible runs.</div>
-              </div>
-              <div class="option__control">
-                <%= number_field_tag :seed, nil, class: "form__input input--numeric", step: 1 %>
-              </div>
-            </div>
-          </div>
-
-          <!-- Intraday settings -->
-          <div class="option option--input">
-            <div class="option__row">
-              <div>
-                <div class="option__title">Intraday Settings</div>
-                <div class="option__hint">Only applied when Mode = Intraday.</div>
-              </div>
-              <div class="option__control" style="display:flex; gap:12px; flex-wrap:wrap;">
-                <div>
-                  <label class="form__label" style="display:block; margin-bottom:4px;">Interval (sec)</label>
-                  <%= number_field_tag :interval_seconds, 60, class: "form__input input--numeric", min: 5, step: 1 %>
-                </div>
-                <div>
-                  <label class="form__label" style="display:block; margin-bottom:4px;">Duration (min)</label>
-                  <%= number_field_tag :duration_minutes, 390, class: "form__input input--numeric", min: 1, step: 1 %>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Per-ticker profiles -->
           <div class="panel" style="margin-top:12px;">
             <div class="panel__header">
