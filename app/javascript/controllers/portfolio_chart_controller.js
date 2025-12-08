@@ -6,7 +6,9 @@ export default class extends Controller {
 
     connect() {
         this.element.classList.add("portfolio-chart")
-        this.fetchAndRender()
+    this.intraday = false
+    this.renderControls()
+    this.fetchAndRender()
         this._onResize = () => this.render()
         window.addEventListener("resize", this._onResize)
     }
@@ -18,7 +20,7 @@ export default class extends Controller {
     async fetchAndRender() {
         try {
             const id = this.portfolioIdValue
-            const url = `/portfolios/${id}/performance.json`
+      const url = `/portfolios/${id}/performance.json${this.intraday ? "?intraday=1" : ""}`
             const res = await fetch(url, { headers: { "Accept": "application/json" } })
             const data = await res.json()
             if (!res.ok) throw new Error(data?.error || "Failed to load performance data")
@@ -29,6 +31,26 @@ export default class extends Controller {
             this.element.innerHTML = `<div class="muted">${e.message}</div>`
         }
     }
+
+  renderControls() {
+    const controls = document.createElement("div")
+    controls.style.display = "flex"
+    controls.style.alignItems = "center"
+    controls.style.gap = "12px"
+    controls.style.marginBottom = "8px"
+    controls.innerHTML = `
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" data-action="change->portfolio-chart#toggleIntraday">
+        <span class="muted" style="font-size:12px">Intraday (simulated)</span>
+      </label>
+    `
+    this.element.appendChild(controls)
+  }
+
+  toggleIntraday(e) {
+    this.intraday = !!e.target.checked
+    this.fetchAndRender()
+  }
 
     render() {
         const points = this.points || []
