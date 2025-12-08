@@ -410,6 +410,7 @@
     <% end %>
 
     <!-- Simulated Backfill (independent) -->
+    <% if (@portfolio.respond_to?(:price_feed) && @portfolio.price_feed == "simulator") || params[:show_sim].to_s == "1" %>
     <div class="panel md:col-span-2" style="margin-top: 12px;">
       <div class="panel__header">
         <h2 style="margin:0">Simulated Backfill</h2>
@@ -493,6 +494,7 @@
         </div>
       <% end %>
     </div>
+    <% end %>
     <!-- Add Contribution card (stacked single-column form) -->
     <div class="panel panel--fixed md:col-start-1">
       <h2 style="margin-top:0">Add Contribution</h2>
